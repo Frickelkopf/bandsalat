@@ -273,12 +273,22 @@ dialog ul,dialog ol{margin:0;padding-left:22px;display:grid;gap:6px}
 .list b{font:400 21px/1.2 var(--big)}
 </style>
 
+<style>
+#toast{position:fixed;z-index:8;left:50%;top:calc(10px + var(--st));display:flex;align-items:center;gap:16px;max-width:min(560px,calc(100vw - 32px));padding:0 24px 0 0;border-radius:12px;overflow:hidden;background:linear-gradient(#fffcf1,#f3ead0);color:var(--pink);box-shadow:0 2px 0 #cfc5a8,0 18px 40px #000a;pointer-events:none;opacity:0;visibility:hidden;transform:translate(-50%,-24px);transition:opacity .3s,transform .3s,visibility 0s .3s}
+#toast.in{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .3s,transform .35s cubic-bezier(.2,1.3,.5,1)}
+#toast i{align-self:stretch;flex:0 0 34px;background:var(--p) 0 0/34px auto}
+#toast b{font:400 34px/1 var(--big)}
+#toast span{padding:12px 0;font:700 22px/1.15 var(--hand)}
+#toast small,#toast em{display:block;font:600 15px/1.3 "Figtree Variable",sans-serif}
+#toast small{color:#3f5558}
+</style>
+<div id="toast" role="status"></div>
 <dialog id="rules"><div>
   <h2>So geht's</h2>
   <p>Legt das Gerät in die Mitte. Jeder startet mit einem Song im Zeitstrahl. Wessen Startsong am ältesten ist, fängt an.</p>
   <h3>Dein Zug</h3>
   <ol><li>Song abspielen und zuhören. Titel und Jahr bleiben verdeckt.</li><li>Auf die Lücke im Zeitstrahl tippen, in die der Song nach seinem Erscheinungsjahr gehört, und festlegen.</li><li>Aufdecken. Passt die Stelle, bleibt der Song bei dir. Wenn nicht, ist er weg.</li></ol>
-  <p>Nach dem Aufdecken läuft der Song an seiner markantesten Stelle weiter, meist ist das der Refrain. Klickt ihr weiter, blendet er langsam aus.</p>
+  <p>Nach dem Aufdecken springt der Song möglichst zu der Stelle, an der sein Titel gesungen wird, sonst zum Refrain oder zur kräftigsten Stelle. Klickt ihr weiter, blendet er langsam aus.</p>
   <p>Bei gleichem Jahr zählt es davor und dahinter als richtig. Es gilt das Jahr der ersten Veröffentlichung.</p>
   <h3>Bleistifte</h3>
   <p>Klassisch startet ihr mit 2 Bleistiften, höchstens 5 darf jeder haben. Nennst du im eigenen Zug vor dem Aufdecken Titel und Interpret, bekommst du einen dazu, auch wenn die Stelle falsch war.</p>
@@ -292,725 +302,725 @@ dialog ul,dialog ol{margin:0;padding-left:22px;display:grid;gap:6px}
 
 <script>
 {
-const RAW=`1954|Bill Haley & His Comets|Rock Around the Clock
-1955|Little Richard|Tutti Frutti
+const RAW=`1954|Bill Haley & His Comets|Rock Around the Clock|||d1749949@15.2
+1955|Little Richard|Tutti Frutti|||d2203627@16.8
 1956|Elvis Presley|Hound Dog
-1956|Johnny Cash|I Walk the Line
-1957|Elvis Presley|Jailhouse Rock
-1957|Jerry Lee Lewis|Great Balls of Fire
-1958|Chuck Berry|Johnny B. Goode
+1956|Johnny Cash|I Walk the Line|||d75345170@25.2
+1957|Elvis Presley|Jailhouse Rock|||d6596867@1.4
+1957|Jerry Lee Lewis|Great Balls of Fire|||d105121570@5.0
+1958|Chuck Berry|Johnny B. Goode|||d2689636@0.3
 1958|Ritchie Valens|La Bamba
 1960|Ray Charles|Georgia on My Mind
-1961|Ben E. King|Stand by Me
-1961|Ray Charles|Hit the Road Jack
-1961|Elvis Presley|Can't Help Falling in Love
-1963|Johnny Cash|Ring of Fire
-1963|The Beatles|She Loves You
-1964|Roy Orbison|Oh, Pretty Woman
+1961|Ben E. King|Stand by Me|||d136710424@3.3
+1961|Ray Charles|Hit the Road Jack|||d62882810@2.7
+1961|Elvis Presley|Can't Help Falling in Love|||d551383@2.5
+1963|Johnny Cash|Ring of Fire|||d856630@0.9
+1963|The Beatles|She Loves You|||d116348596@2.4
+1964|Roy Orbison|Oh, Pretty Woman|||d78033230@0.0
 1964|The Animals|The House of the Rising Sun
 1965|The Rolling Stones|(I Can't Get No) Satisfaction
-1965|The Beatles|Yesterday
-1965|James Brown|I Got You (I Feel Good)
-1966|The Beach Boys|Good Vibrations
-1966|The Rolling Stones|Paint It, Black
-1966|The Beatles|Yellow Submarine
-1966|The Monkees|I'm a Believer
-1967|Aretha Franklin|Respect
-1967|Van Morrison|Brown Eyed Girl
-1967|Louis Armstrong|What a Wonderful World
-1967|Scott McKenzie|San Francisco
-1968|The Beatles|Hey Jude
-1968|Steppenwolf|Born to Be Wild
-1968|Simon & Garfunkel|Mrs. Robinson
-1969|Neil Diamond|Sweet Caroline
-1969|Creedence Clearwater Revival|Fortunate Son
-1969|The Beatles|Here Comes the Sun
+1965|The Beatles|Yesterday|||d116348612@5.3
+1965|James Brown|I Got You (I Feel Good)|||d598055772@17.2
+1966|The Beach Boys|Good Vibrations|||d3091992@0.0
+1966|The Rolling Stones|Paint It, Black|||d7818900@23.0
+1966|The Beatles|Yellow Submarine|||d116348724@1.5
+1966|The Monkees|I'm a Believer|||i176080628@17.1
+1967|Aretha Franklin|Respect|||d904732@20.1
+1967|Van Morrison|Brown Eyed Girl|||i403197494@2.0
+1967|Louis Armstrong|What a Wonderful World|||d906625@4.9
+1967|Scott McKenzie|San Francisco|||d869731@14.2
+1968|The Beatles|Hey Jude|||d116348632@4.5
+1968|Steppenwolf|Born to Be Wild|||d540202122@22.0
+1968|Simon & Garfunkel|Mrs. Robinson|||d16148946@2.4
+1969|Neil Diamond|Sweet Caroline|||d145434430@10.5
+1969|Creedence Clearwater Revival|Fortunate Son|||i1440926434@0.0
+1969|The Beatles|Here Comes the Sun|||d116348464@0.0
 1969|David Bowie|Space Oddity
-1969|Elvis Presley|In the Ghetto
-1970|The Beatles|Let It Be
-1970|Simon & Garfunkel|Bridge over Troubled Water
+1969|Elvis Presley|In the Ghetto|||d6596884@25.6
+1970|The Beatles|Let It Be|||d116348656@10.2
+1970|Simon & Garfunkel|Bridge over Troubled Water|||d13174764@18.5
 1970|Black Sabbath|Paranoid
-1970|The Jackson 5|ABC
-1971|John Lennon|Imagine
-1971|Led Zeppelin|Stairway to Heaven
-1971|John Denver|Take Me Home, Country Roads
+1970|The Jackson 5|ABC|||i1440744332@22.1
+1971|John Lennon|Imagine|||d7193834@6.1
+1971|Led Zeppelin|Stairway to Heaven|||d88003859@10.9
+1971|John Denver|Take Me Home, Country Roads|||d82697686@0.0
 1971|Bill Withers|Ain't No Sunshine
 1972|Deep Purple|Smoke on the Water
-1972|Elton John|Rocket Man
-1972|Stevie Wonder|Superstition
+1972|Elton John|Rocket Man|||i1452863700@2.1
+1972|Stevie Wonder|Superstition|||d2505668@20.1
 1973|The Rolling Stones|Angie
 1973|Bob Dylan|Knockin' on Heaven's Door
-1973|Dolly Parton|Jolene
-1974|ABBA|Waterloo
-1974|Lynyrd Skynyrd|Sweet Home Alabama
-1974|Carl Douglas|Kung Fu Fighting
+1973|Dolly Parton|Jolene|||d114422238@0.0
+1974|ABBA|Waterloo|||d76376889@0.8
+1974|Lynyrd Skynyrd|Sweet Home Alabama|||d5059863@22.8
+1974|Carl Douglas|Kung Fu Fighting|||d3803084342@15.8
 1975|Queen|Bohemian Rhapsody
-1975|ABBA|Mamma Mia
+1975|ABBA|Mamma Mia|||d884030@1.9
 1975|Pink Floyd|Wish You Were Here
 1976|ABBA|Dancing Queen
-1976|Boney M.|Daddy Cool
+1976|Boney M.|Daddy Cool|||d364951@0.0
 1976|Eagles|Hotel California
-1976|Smokie|Living Next Door to Alice
-1976|Ramones|Blitzkrieg Bop
-1977|Bee Gees|Stayin' Alive
-1977|Queen|We Will Rock You
+1976|Smokie|Living Next Door to Alice|||d69883086@1.3
+1976|Ramones|Blitzkrieg Bop|||d131744724@3.4
+1977|Bee Gees|Stayin' Alive|||d406815322@0.0
+1977|Queen|We Will Rock You|||d4092312801@0.1
 1977|Donna Summer|I Feel Love
 1977|Fleetwood Mac|Dreams
-1977|Boney M.|Ma Baker
-1978|Boney M.|Rasputin
-1978|Village People|Y.M.C.A.||3809086042
-1978|Gloria Gaynor|I Will Survive
+1977|Boney M.|Ma Baker|||d1049893@18.1
+1978|Boney M.|Rasputin|||d364962@0.0
+1978|Village People|Y.M.C.A.||3809086042|d3809086042@12.5
+1978|Gloria Gaynor|I Will Survive|||d10769094@5.1
 1978|Earth, Wind & Fire|September
 1978|The Police|Roxanne
-1978|Queen|Don't Stop Me Now
-1979|AC/DC|Highway to Hell
+1978|Queen|Don't Stop Me Now|||d4092329741@17.8
+1979|AC/DC|Highway to Hell|||d92719900@4.8
 1979|Pink Floyd|Another Brick in the Wall, Pt. 2
-1979|KISS|I Was Made for Lovin' You
-1979|ABBA|Gimme! Gimme! Gimme! (A Man After Midnight)
-1979|The Buggles|Video Killed the Radio Star
+1979|KISS|I Was Made for Lovin' You|||d2267042@18.4
+1979|ABBA|Gimme! Gimme! Gimme! (A Man After Midnight)|||d884041@20.7
+1979|The Buggles|Video Killed the Radio Star|||d2509817@2.7
 1979|Michael Jackson|Don't Stop 'Til You Get Enough
-1979|The Clash|London Calling
+1979|The Clash|London Calling|||d69924599@19.3
 1980|AC/DC|Back in Black
-1980|ABBA|Super Trouper
-1980|Bob Marley & The Wailers|Could You Be Loved
-1981|Journey|Don't Stop Believin'
+1980|ABBA|Super Trouper|||d884033@14.2
+1980|Bob Marley & The Wailers|Could You Be Loved|||d2542703@22.9
+1981|Journey|Don't Stop Believin'|||d625643@11.6
 1981|Phil Collins|In the Air Tonight
-1981|Soft Cell|Tainted Love
-1981|Queen & David Bowie|Under Pressure
-1982|Michael Jackson|Billie Jean
-1982|Survivor|Eye of the Tiger
+1981|Soft Cell|Tainted Love|||d1173622@9.3
+1981|Queen & David Bowie|Under Pressure|||d4092316631@8.0
+1982|Michael Jackson|Billie Jean|||d4603408@5.9
+1982|Survivor|Eye of the Tiger|||d576431@14.4
 1982|Toto|Africa
-1982|Culture Club|Do You Really Want to Hurt Me
-1983|Eurythmics|Sweet Dreams (Are Made of This)
-1983|The Police|Every Breath You Take
-1983|Cyndi Lauper|Girls Just Want to Have Fun
-1983|Irene Cara|Flashdance... What a Feeling
+1982|Culture Club|Do You Really Want to Hurt Me|||d3152785@0.7
+1983|Eurythmics|Sweet Dreams (Are Made of This)|||d561836@8.7
+1983|The Police|Every Breath You Take|||d2525864@16.2
+1983|Cyndi Lauper|Girls Just Want to Have Fun|||d72194071@27.7
+1983|Irene Cara|Flashdance... What a Feeling|||d62419007@11.4
 1983|New Order|Blue Monday
-1983|Bonnie Tyler|Total Eclipse of the Heart
-1983|Mike Oldfield|Moonlight Shadow
-1984|Wham!|Wake Me Up Before You Go-Go
-1984|George Michael|Careless Whisper
-1984|Prince|Purple Rain
-1984|Madonna|Like a Virgin
-1984|Bruce Springsteen|Born in the U.S.A.
-1984|Alphaville|Forever Young
+1983|Bonnie Tyler|Total Eclipse of the Heart|||d532349@7.9
+1983|Mike Oldfield|Moonlight Shadow|||d70093876@1.2
+1984|Wham!|Wake Me Up Before You Go-Go|||d15194531@0.6
+1984|George Michael|Careless Whisper|||d14525086@9.8
+1984|Prince|Purple Rain|||d374283061@0.0
+1984|Madonna|Like a Virgin|||d678336@3.5
+1984|Bruce Springsteen|Born in the U.S.A.|||d15586213@17.8
+1984|Alphaville|Forever Young|||d698274@14.6
 1984|Queen|I Want to Break Free
 1984|Kenny Loggins|Footloose
 1985|a-ha|Take On Me
 1985|Dire Straits|Money for Nothing
 1985|Tears for Fears|Everybody Wants to Rule the World
-1985|Kate Bush|Running Up That Hill
-1985|Modern Talking|Cheri Cheri Lady
+1985|Kate Bush|Running Up That Hill|||d2173954687@14.0
+1985|Modern Talking|Cheri Cheri Lady|||d74249000@3.7
 1986|Europe|The Final Countdown
 1986|Bon Jovi|Livin' on a Prayer
-1986|The Bangles|Walk Like an Egyptian
-1987|Rick Astley|Never Gonna Give You Up
-1987|Whitney Houston|I Wanna Dance with Somebody
+1986|The Bangles|Walk Like an Egyptian|||d1056919@23.3
+1987|Rick Astley|Never Gonna Give You Up|||d14408104@0.0
+1987|Whitney Houston|I Wanna Dance with Somebody|||d75981528@15.1
 1987|Guns N' Roses|Sweet Child o' Mine
-1987|U2|With or Without You
+1987|U2|With or Without You|||d912486@9.7
 1987|Bill Medley & Jennifer Warnes|(I've Had) The Time of My Life
-1987|Pet Shop Boys|It's a Sin
-1988|Tracy Chapman|Fast Car
-1988|Bobby McFerrin|Don't Worry, Be Happy
-1989|Madonna|Like a Prayer
-1989|Depeche Mode|Personal Jesus
-1989|Kaoma|Lambada
-1989|Technotronic|Pump Up the Jam
-1989|Billy Joel|We Didn't Start the Fire
+1987|Pet Shop Boys|It's a Sin|||d3122973@25.3
+1988|Tracy Chapman|Fast Car|||d2271563@0.5
+1988|Bobby McFerrin|Don't Worry, Be Happy|||d3127387@0.8
+1989|Madonna|Like a Prayer|||d664507@3.0
+1989|Depeche Mode|Personal Jesus|||d68513563@9.8
+1989|Kaoma|Lambada|||d309174@7.3
+1989|Technotronic|Pump Up the Jam|||d2961498@14.1
+1989|Billy Joel|We Didn't Start the Fire|||d626123@17.5
 1990|MC Hammer|U Can't Touch This
-1990|Vanilla Ice|Ice Ice Baby
-1990|Sinéad O'Connor|Nothing Compares 2 U
-1990|Snap!|The Power
-1990|Scorpions|Wind of Change
+1990|Vanilla Ice|Ice Ice Baby|||d2397026@1.7
+1990|Sinéad O'Connor|Nothing Compares 2 U|||d1787569267@0.0
+1990|Snap!|The Power|||d3802703102@0.0
+1990|Scorpions|Wind of Change|||d927900@21.4
 1991|Nirvana|Smells Like Teen Spirit
-1991|R.E.M.|Losing My Religion
+1991|R.E.M.|Losing My Religion|||d136334560@4.0
 1991|Michael Jackson|Black or White
 1991|Metallica|Enter Sandman
-1992|Snap!|Rhythm Is a Dancer
-1992|Whitney Houston|I Will Always Love You
-1992|Radiohead|Creep
-1992|Dr. Alban|It's My Life
+1992|Snap!|Rhythm Is a Dancer|||d3785942552@0.0
+1992|Whitney Houston|I Will Always Love You|||d7675403@0.0
+1992|Radiohead|Creep|||d138547415@5.7
+1992|Dr. Alban|It's My Life|||d3801448032@16.6
 1992|Rage Against the Machine|Killing in the Name
-1992|House of Pain|Jump Around
-1993|Haddaway|What Is Love
-1993|Ace of Base|The Sign
-1993|Culture Beat|Mr. Vain
-1993|Meat Loaf|I'd Do Anything for Love (But I Won't Do That)
+1992|House of Pain|Jump Around|||d1584589772@2.0
+1993|Haddaway|What Is Love|||d3786149242@6.4
+1993|Ace of Base|The Sign|||d93851026@4.2
+1993|Culture Beat|Mr. Vain|||d17347911@3.8
+1993|Meat Loaf|I'd Do Anything for Love (But I Won't Do That)|||d3552732191@0.0
 1993|2 Unlimited|No Limit
-1993|Pet Shop Boys|Go West
+1993|Pet Shop Boys|Go West|||d7460106@18.6
 1994|The Cranberries|Zombie
 1994|Rednex|Cotton Eye Joe
 1994|Green Day|Basket Case
-1994|Scatman John|Scatman (Ski-Ba-Bop-Ba-Dop-Bop)
-1994|The Notorious B.I.G.|Juicy
-1995|Oasis|Wonderwall
+1994|Scatman John|Scatman (Ski-Ba-Bop-Ba-Dop-Bop)|||d99360002@0.4
+1994|The Notorious B.I.G.|Juicy|||d2793753@19.5
+1995|Oasis|Wonderwall|||d985745702@6.2
 1995|Coolio|Gangsta's Paradise
-1995|Michael Jackson|Earth Song
-1995|Fools Garden|Lemon Tree
+1995|Michael Jackson|Earth Song|||d8164645@16.9
+1995|Fools Garden|Lemon Tree|||d3750996632@12.0
 1995|Faithless|Insomnia
-1995|Take That|Back for Good
-1996|Spice Girls|Wannabe
-1996|Fugees|Killing Me Softly With His Song
-1996|The Prodigy|Firestarter
-1996|Toni Braxton|Un-Break My Heart
-1997|Aqua|Barbie Girl
+1995|Take That|Back for Good|||d848836952@13.9
+1996|Spice Girls|Wannabe|||d3133738@4.7
+1996|Fugees|Killing Me Softly With His Song|||d869548@5.0
+1996|The Prodigy|Firestarter|||d62126191@0.0
+1996|Toni Braxton|Un-Break My Heart|||d67163992@4.4
+1997|Aqua|Barbie Girl|||d1115044@18.2
 1997|The Verve|Bitter Sweet Symphony
-1997|Backstreet Boys|Everybody (Backstreet's Back)
-1997|Céline Dion|My Heart Will Go On
-1997|Natalie Imbruglia|Torn
-1997|Robbie Williams|Angels
+1997|Backstreet Boys|Everybody (Backstreet's Back)|||d15608663@14.5
+1997|Céline Dion|My Heart Will Go On|||d14552280@11.8
+1997|Natalie Imbruglia|Torn|||d992131@16.4
+1997|Robbie Williams|Angels|||d3138729@7.2
 1997|Daft Punk|Around the World
-1997|Chumbawamba|Tubthumping
-1998|Cher|Believe
-1998|Britney Spears|...Baby One More Time
-1998|Goo Goo Dolls|Iris
-1998|The Offspring|Pretty Fly (For a White Guy)
+1997|Chumbawamba|Tubthumping|||d1761718797@0.7
+1998|Cher|Believe|||d786717@10.7
+1998|Britney Spears|...Baby One More Time|||d540175@12.5
+1998|Goo Goo Dolls|Iris|||d4290138@6.0
+1998|The Offspring|Pretty Fly (For a White Guy)|||d137233982@17.0
 1998|Stardust|Music Sounds Better with You
-1999|Lou Bega|Mambo No. 5
-1999|Ricky Martin|Livin' la Vida Loca
-1999|Backstreet Boys|I Want It That Way
-1999|TLC|No Scrubs
-1999|Santana|Smooth
-1999|Red Hot Chili Peppers|Californication
+1999|Lou Bega|Mambo No. 5|||d434625962@1.7
+1999|Ricky Martin|Livin' la Vida Loca|||d13704591@5.9
+1999|Backstreet Boys|I Want It That Way|||d13141170@15.7
+1999|TLC|No Scrubs|||d1075781@24.5
+1999|Santana|Smooth|||d82241402@18.9
+1999|Red Hot Chili Peppers|Californication|||d725274@6.7
 1999|Bomfunk MC's|Freestyler
 1999|blink-182|All the Small Things
 1999|Darude|Sandstorm
-2000|Bon Jovi|It's My Life
-2000|Britney Spears|Oops!... I Did It Again
-2000|U2|Beautiful Day
-2000|Linkin Park|In the End
+2000|Bon Jovi|It's My Life|||d577487252@0.2
+2000|Britney Spears|Oops!... I Did It Again|||d13142617@2.1
+2000|U2|Beautiful Day|||d2162742@10.4
+2000|Linkin Park|In the End|||d676183@11.5
 2000|Eminem|The Real Slim Shady
 2000|Daft Punk|One More Time
-2000|Baha Men|Who Let the Dogs Out
-2000|Coldplay|Yellow
-2001|Kylie Minogue|Can't Get You Out of My Head
+2000|Baha Men|Who Let the Dogs Out|||d3389258@22.9
+2000|Coldplay|Yellow|||d3128096@0.0
+2001|Kylie Minogue|Can't Get You Out of My Head|||d3098100@4.5
 2001|Gorillaz|Clint Eastwood
-2001|Nickelback|How You Remind Me
+2001|Nickelback|How You Remind Me|||d71828723@24.6
 2001|Shakira|Whenever, Wherever
-2001|P!nk|Get the Party Started
+2001|P!nk|Get the Party Started|||d655356162@0.1
 2002|Eminem|Lose Yourself
 2002|Las Ketchup|The Ketchup Song (Aserejé)
 2002|Nelly|Dilemma
-2002|Avril Lavigne|Complicated
-2002|t.A.T.u.|All the Things She Said
-2003|The White Stripes|Seven Nation Army
+2002|Avril Lavigne|Complicated|||d15587465@13.6
+2002|t.A.T.u.|All the Things She Said|||d884756@9.4
+2003|The White Stripes|Seven Nation Army|||d1153182282@10.3
 2003|Beyoncé|Crazy in Love
 2003|50 Cent|In da Club
 2003|OutKast|Hey Ya!
-2003|The Black Eyed Peas|Where Is the Love?
-2003|The Killers|Mr. Brightside
-2003|Evanescence|Bring Me to Life
-2003|Linkin Park|Numb
-2004|Usher|Yeah!
-2004|Green Day|Boulevard of Broken Dreams
+2003|The Black Eyed Peas|Where Is the Love?|||i1615142635@19.7
+2003|The Killers|Mr. Brightside|||d953097@3.8
+2003|Evanescence|Bring Me to Life|||d80274512@4.2
+2003|Linkin Park|Numb|||d677232@3.7
+2004|Usher|Yeah!|||d13783449@8.5
+2004|Green Day|Boulevard of Broken Dreams|||d6611231@4.8
 2004|Franz Ferdinand|Take Me Out
 2004|Eric Prydz|Call on Me
 2005|Madonna|Hung Up
-2005|The Pussycat Dolls|Don't Cha
-2005|Gorillaz|Feel Good Inc.
-2005|Bob Sinclar|Love Generation
+2005|The Pussycat Dolls|Don't Cha|||d1161005@23.4
+2005|Gorillaz|Feel Good Inc.|||d3129407@17.2
+2005|Bob Sinclar|Love Generation|||d2635211862@14.0
 2005|Crazy Frog|Axel F
-2006|Shakira|Hips Don't Lie
-2006|Gnarls Barkley|Crazy
-2006|Amy Winehouse|Rehab
+2006|Shakira|Hips Don't Lie|||d88897841@10.4
+2006|Gnarls Barkley|Crazy|||i135149687@0.9
+2006|Amy Winehouse|Rehab|||d2176852@19.0
 2006|My Chemical Romance|Welcome to the Black Parade
-2006|Scissor Sisters|I Don't Feel Like Dancin'
-2006|Nelly Furtado|Maneater
-2007|Rihanna|Umbrella
-2007|Leona Lewis|Bleeding Love
-2007|MIKA|Grace Kelly
-2007|Kanye West|Stronger
-2007|Timbaland|Apologize
+2006|Scissor Sisters|I Don't Feel Like Dancin'|||d3168145421@9.4
+2006|Nelly Furtado|Maneater|||d1151141@3.1
+2007|Rihanna|Umbrella|||d925106@24.3
+2007|Leona Lewis|Bleeding Love|||d365067@8.0
+2007|MIKA|Grace Kelly|||d953602@2.0
+2007|Kanye West|Stronger|||d630827242@23.6
+2007|Timbaland|Apologize|||d916841@0.1
 2008|Coldplay|Viva la Vida
 2008|Lady Gaga|Poker Face
-2008|Katy Perry|I Kissed a Girl
-2008|Jason Mraz|I'm Yours
+2008|Katy Perry|I Kissed a Girl|||d3169161@7.6
+2008|Jason Mraz|I'm Yours|||i277636141@2.7
 2008|Kings of Leon|Sex on Fire
 2008|Beyoncé|Single Ladies (Put a Ring on It)
 2009|The Black Eyed Peas|I Gotta Feeling
 2009|Lady Gaga|Bad Romance
 2009|JAY-Z|Empire State of Mind
-2009|Kesha|TiK ToK
+2009|Kesha|TiK ToK|||d4764905@0.0
 2009|Stromae|Alors on danse
-2009|Miley Cyrus|Party in the U.S.A.
-2009|Owl City|Fireflies
+2009|Miley Cyrus|Party in the U.S.A.|||d4233792@11.6
+2009|Owl City|Fireflies|||d4188437@5.3
 2010|Shakira|Waka Waka (This Time for Africa)
-2010|Katy Perry|Firework
-2010|Adele|Rolling in the Deep
-2010|Justin Bieber|Baby
+2010|Katy Perry|Firework|||d17135111@5.2
+2010|Adele|Rolling in the Deep|||d8110298@15.7
+2010|Justin Bieber|Baby|||d5606967@0.0
 2010|Eminem|Love the Way You Lie
 2010|Yolanda Be Cool|We No Speak Americano
-2011|Adele|Someone Like You
-2011|LMFAO|Party Rock Anthem
+2011|Adele|Someone Like You|||d8086136@25.1
+2011|LMFAO|Party Rock Anthem|||d12565420@0.4
 2011|Gotye|Somebody That I Used to Know
 2011|Avicii|Levels
-2011|Michel Teló|Ai Se Eu Te Pego
+2011|Michel Teló|Ai Se Eu Te Pego|||d2266742737@8.8
 2011|Rihanna|We Found Love
-2011|Carly Rae Jepsen|Call Me Maybe
-2011|David Guetta|Titanium
+2011|Carly Rae Jepsen|Call Me Maybe|||d60726419@0.8
+2011|David Guetta|Titanium|||d62847142@18.2
 2012|PSY|Gangnam Style
 2012|Macklemore & Ryan Lewis|Thrift Shop
-2012|Imagine Dragons|Radioactive
-2012|Swedish House Mafia|Don't You Worry Child
+2012|Imagine Dragons|Radioactive|||i950919507@10.7
+2012|Swedish House Mafia|Don't You Worry Child|||d60842359@5.0
 2012|The Lumineers|Ho Hey
 2012|Bruno Mars|Locked Out of Heaven
 2012|Adele|Skyfall
-2013|Avicii|Wake Me Up
+2013|Avicii|Wake Me Up|||d70266756@6.4
 2013|Daft Punk|Get Lucky
-2013|Pharrell Williams|Happy
-2013|Lorde|Royals
-2013|Miley Cyrus|Wrecking Ball
-2013|Hozier|Take Me to Church
-2013|Arctic Monkeys|Do I Wanna Know?
-2013|Pitbull|Timber
-2013|Bastille|Pompeii
-2014|Taylor Swift|Shake It Off
-2014|Mark Ronson|Uptown Funk
-2014|Meghan Trainor|All About That Bass
-2014|Sia|Chandelier
-2014|Ed Sheeran|Thinking Out Loud
-2015|Adele|Hello
-2015|Major Lazer|Lean On
-2015|The Weeknd|Can't Feel My Face
-2015|Justin Bieber|Sorry
-2015|Drake|Hotline Bling
-2015|Twenty One Pilots|Stressed Out
-2016|Drake|One Dance
-2016|Justin Timberlake|CAN'T STOP THE FEELING!
-2016|The Chainsmokers|Closer
-2016|The Weeknd|Starboy
-2016|Rag'n'Bone Man|Human
-2017|Ed Sheeran|Shape of You
-2017|Luis Fonsi|Despacito
-2017|Imagine Dragons|Believer
-2017|Camila Cabello|Havana
-2017|Dua Lipa|New Rules
+2013|Pharrell Williams|Happy|||d394338442@23.0
+2013|Lorde|Royals|||i1594982922@0.0
+2013|Miley Cyrus|Wrecking Ball|||d71137166@0.3
+2013|Hozier|Take Me to Church|||d84791735@8.6
+2013|Arctic Monkeys|Do I Wanna Know?|||d69227279@24.3
+2013|Pitbull|Timber|||d71403230@1.9
+2013|Bastille|Pompeii|||d63034985@10.1
+2014|Taylor Swift|Shake It Off|||d89077555@2.5
+2014|Mark Ronson|Uptown Funk|||d92734438@8.0
+2014|Meghan Trainor|All About That Bass|||d113420702@23.9
+2014|Sia|Chandelier|||d79587580@18.5
+2014|Ed Sheeran|Thinking Out Loud|||d79875064@1.0
+2015|Adele|Hello|||d138545995@0.5
+2015|Major Lazer|Lean On|||i1456921985@0.0
+2015|The Weeknd|Can't Feel My Face|||d106506516@4.9
+2015|Justin Bieber|Sorry|||d112662366@21.2
+2015|Drake|Hotline Bling|||d124603286@20.8
+2015|Twenty One Pilots|Stressed Out|||d99976952@1.6
+2016|Drake|One Dance|||d124603270@28.1
+2016|Justin Timberlake|CAN'T STOP THE FEELING!|||d124237488@28.1
+2016|The Chainsmokers|Closer|||d129310248@1.8
+2016|The Weeknd|Starboy|||d136889400@17.0
+2016|Rag'n'Bone Man|Human|||d128878464@1.4
+2017|Ed Sheeran|Shape of You|||d139470659@2.4
+2017|Luis Fonsi|Despacito|||d623698142@13.2
+2017|Imagine Dragons|Believer|||d528330441@7.9
+2017|Camila Cabello|Havana|||d447098092@14.6
+2017|Dua Lipa|New Rules|||d1065583332@10.4
 2018|Lady Gaga|Shallow
 2018|Dynoro|In My Mind
-2018|Ava Max|Sweet but Psycho
+2018|Ava Max|Sweet but Psycho|||d539562302@18.6
 2018|Ariana Grande|thank u, next
-2018|Panic! At The Disco|High Hopes
-2019|Billie Eilish|bad guy
+2018|Panic! At The Disco|High Hopes|||i1361152303@2.1
+2019|Billie Eilish|bad guy|||d655095912@8.3
 2019|Tones And I|Dance Monkey
-2019|The Weeknd|Blinding Lights
-2019|Harry Styles|Watermelon Sugar
-2019|Shawn Mendes|Señorita
-2020|BTS|Dynamite
-2020|Dua Lipa|Levitating
-2020|Jawsh 685|Savage Love (Laxed - Siren Beat)
-2021|Olivia Rodrigo|drivers license
-2021|Adele|Easy On Me
-2021|The Kid LAROI|STAY
-2021|Ed Sheeran|Bad Habits
-2021|Elton John|Cold Heart||1999270787
+2019|The Weeknd|Blinding Lights|||d908604612@5.5
+2019|Harry Styles|Watermelon Sugar|||d830336922@0.0
+2019|Shawn Mendes|Señorita|||d698905582@16.4
+2020|BTS|Dynamite|||d1564465082@6.2
+2020|Dua Lipa|Levitating|||d1122003492@7.4
+2020|Jawsh 685|Savage Love (Laxed - Siren Beat)|||d986939372@5.8
+2021|Olivia Rodrigo|drivers license|||d1378342592@6.4
+2021|Adele|Easy On Me|||d1522223672@20.5
+2021|The Kid LAROI|STAY|||d1425844092@5.2
+2021|Ed Sheeran|Bad Habits|||d1409072752@6.8
+2021|Elton John|Cold Heart||1999270787|d1999270787@1.8
 2021|Lil Nas X|MONTERO (Call Me By Your Name)
-2022|Harry Styles|As It Was
-2022|Taylor Swift|Anti-Hero
-2022|David Guetta|I'm Good (Blue)
-2022|Sam Smith|Unholy
-2023|Miley Cyrus|Flowers
+2022|Harry Styles|As It Was|||d1703487577@11.8
+2022|Taylor Swift|Anti-Hero|||d1976903157@11.5
+2022|David Guetta|I'm Good (Blue)|||d2107937657@6.3
+2022|Sam Smith|Unholy|||d1905751117@6.2
+2023|Miley Cyrus|Flowers|||d2105158337@5.4
 2023|Kylie Minogue|Padam Padam
-2023|Doja Cat|Paint The Town Red
-2023|Tate McRae|greedy
-2024|Sabrina Carpenter|Espresso
-2024|Billie Eilish|BIRDS OF A FEATHER
-2024|Beyoncé|TEXAS HOLD 'EM
+2023|Doja Cat|Paint The Town Red|||d2387373015@0.1
+2023|Tate McRae|greedy|||d2444176345@17.7
+2024|Sabrina Carpenter|Espresso|||d2743578151@24.3
+2024|Billie Eilish|BIRDS OF A FEATHER|||d2801558052@6.5
+2024|Beyoncé|TEXAS HOLD 'EM|||d2658723742@10.8
 2024|Benson Boone|Beautiful Things
-2024|ROSÉ|APT.
-2024|Shaboozey|A Bar Song (Tipsy)
-2025|Alex Warren|Ordinary
-2025|Lady Gaga|Abracadabra
-2025|HUNTR/X|Golden
-2025|Taylor Swift|The Fate of Ophelia
-2025|Sabrina Carpenter|Manchild
-1959|Rocco Granata|Marina
-1965|Drafi Deutscher|Marmor, Stein und Eisen bricht|d
-1966|Udo Jürgens|Merci, Chérie|d
-1974|Udo Jürgens|Griechischer Wein|d
-1975|Marianne Rosenberg|Er gehört zu mir|d
-1976|Jürgen Drews|Ein Bett im Kornfeld|d
+2024|ROSÉ|APT.|||d3050380851@8.3
+2024|Shaboozey|A Bar Song (Tipsy)|||d2729273551@9.3
+2025|Alex Warren|Ordinary|||d3210709941@2.4
+2025|Lady Gaga|Abracadabra|||d3214169391@12.6
+2025|HUNTR/X|Golden|||d3412534581@19.4
+2025|Taylor Swift|The Fate of Ophelia|||d3579685431@12.2
+2025|Sabrina Carpenter|Manchild|||d3400077541@16.9
+1959|Rocco Granata|Marina|||d14820334@0.0
+1965|Drafi Deutscher|Marmor, Stein und Eisen bricht|d||d697623@8.4
+1966|Udo Jürgens|Merci, Chérie|d||d4253143@11.2
+1974|Udo Jürgens|Griechischer Wein|d||d584325@14.6
+1975|Marianne Rosenberg|Er gehört zu mir|d||d2312569@11.5
+1976|Jürgen Drews|Ein Bett im Kornfeld|d||d62238193@10.2
 1976|Udo Jürgens|Aber bitte mit Sahne|d
 1978|Kraftwerk|Das Model|d
-1979|Dschinghis Khan|Dschinghis Khan|d
-1980|Roland Kaiser|Santa Maria|d
-1981|Spider Murphy Gang|Skandal im Sperrbezirk|d
-1981|Falco|Der Kommissar|d
+1979|Dschinghis Khan|Dschinghis Khan|d||d1104837@3.6
+1980|Roland Kaiser|Santa Maria|d||d66506378@22.4
+1981|Spider Murphy Gang|Skandal im Sperrbezirk|d||d3123329@21.2
+1981|Falco|Der Kommissar|d||d142334565@20.2
 1982|Trio|Da Da Da|d
-1982|Nena|Nur geträumt|d
+1982|Nena|Nur geträumt|d||d3786035262@18.4
 1982|Peter Schilling|Major Tom (Völlig losgelöst)|d
-1982|Nicole|Ein bisschen Frieden|d
-1982|Markus|Ich will Spaß|d
+1982|Nicole|Ein bisschen Frieden|d||d15755556@4.0
+1982|Markus|Ich will Spaß|d||d663173602@0.0
 1983|Nena|99 Luftballons|d
-1984|Herbert Grönemeyer|Männer|d
-1984|Klaus Lage|1000 und 1 Nacht (Zoom!)|d
+1984|Herbert Grönemeyer|Männer|d||i1020603815@0.9
+1984|Klaus Lage|1000 und 1 Nacht (Zoom!)|d||d2572286372@1.1
 1985|Falco|Rock Me Amadeus|d
-1988|Die Toten Hosen|Hier kommt Alex|d
+1988|Die Toten Hosen|Hier kommt Alex|d||d142393465@13.4
 1988|Die Ärzte|Westerland|d
-1990|Matthias Reim|Verdammt, ich lieb' dich|d
-1992|Die Fantastischen Vier|Die da!?!|d
-1993|Die Ärzte|Schrei nach Liebe|d
-1993|Die Prinzen|Alles nur geklaut|d
-1994|Scooter|Hyper Hyper
-1995|Die Fantastischen Vier|Sie ist weg|d
-1996|Die Toten Hosen|Zehn kleine Jägermeister|d
-1996|Fettes Brot|Jein|d
-1997|Rammstein|Engel|d
-1997|Tic Tac Toe|Warum?|d
+1990|Matthias Reim|Verdammt, ich lieb' dich|d||d111773080@4.0
+1992|Die Fantastischen Vier|Die da!?!|d||d4300806@23.1
+1993|Die Ärzte|Schrei nach Liebe|d||d1006163552@7.1
+1993|Die Prinzen|Alles nur geklaut|d||d3808712202@0.0
+1994|Scooter|Hyper Hyper|||d2168791307@0.0
+1995|Die Fantastischen Vier|Sie ist weg|d||d4300847@13.8
+1996|Die Toten Hosen|Zehn kleine Jägermeister|d||d142393497@0.0
+1996|Fettes Brot|Jein|d||d3558361541@18.8
+1997|Rammstein|Engel|d||i1445751555@0.0
+1997|Tic Tac Toe|Warum?|d||d62379124@22.4
 1998|Die Ärzte|Männer sind Schweine|d
 1998|Liquido|Narcotic
-1999|DJ Ötzi|Anton aus Tirol|d|13839753
-1999|Die Fantastischen Vier|MfG|d|111844700
-2001|Rammstein|Sonne|d
-2001|Seeed|Dickes B|d
-2002|Herbert Grönemeyer|Mensch|d
-2002|Sportfreunde Stiller|Ein Kompliment|d
+1999|DJ Ötzi|Anton aus Tirol|d|13839753|d13839753@15.4
+1999|Die Fantastischen Vier|MfG|d|111844700|d111844700@20.8
+2001|Rammstein|Sonne|d||d14381638@10.5
+2001|Seeed|Dickes B|d||d6470145@4.3
+2002|Herbert Grönemeyer|Mensch|d||d3159895@7.4
+2002|Sportfreunde Stiller|Ein Kompliment|d||d1791078487@12.8
 2003|Wir sind Helden|Müssen nur wollen|d
 2003|Buddy|Ab in den Süden|d|677931742
-2004|Juli|Perfekte Welle|d
-2004|Silbermond|Symphonie|d
+2004|Juli|Perfekte Welle|d||i1444302014@0.8
+2004|Silbermond|Symphonie|d||d15539388@19.1
 2005|Tokio Hotel|Durch den Monsun|d
-2005|Xavier Naidoo|Dieser Weg|d
-2005|Fettes Brot|Emanuela|d
-2006|Sportfreunde Stiller|'54, '74, '90, 2006|d
-2006|Silbermond|Das Beste|d
-2007|DJ Ötzi & Nik P.|Ein Stern (... der deinen Namen trägt)|d|1139094
+2005|Xavier Naidoo|Dieser Weg|d||d2008975647@26.9
+2005|Fettes Brot|Emanuela|d||d3558285081@17.3
+2006|Sportfreunde Stiller|'54, '74, '90, 2006|d||d1791079027@16.7
+2006|Silbermond|Das Beste|d||d15478334@21.2
+2007|DJ Ötzi & Nik P.|Ein Stern (... der deinen Namen trägt)|d|1139094|d1139094@18.4
 2007|Ich + Ich|Vom selben Stern|d|1278137272
-2008|Peter Fox|Haus am See|d
-2008|Peter Fox|Alles neu|d
+2008|Peter Fox|Haus am See|d||d2200206@13.9
+2008|Peter Fox|Alles neu|d||d2200204@16.1
 2008|Polarkreis 18|Allein allein|d
-2010|Lena|Satellite
-2010|Unheilig|Geboren um zu leben|d
-2011|Tim Bendzko|Nur noch kurz die Welt retten|d
+2010|Lena|Satellite|||i1446020218@10.0
+2010|Unheilig|Geboren um zu leben|d||d75486189@6.8
+2011|Tim Bendzko|Nur noch kurz die Welt retten|d||d12000049@17.9
 2012|Die Toten Hosen|Tage wie diese|d
-2012|Cro|Einmal um die Welt|d
-2012|Marteria|Lila Wolken|d
-2012|Deichkind|Leider geil|d
-2013|Helene Fischer|Atemlos durch die Nacht|d
-2014|Mark Forster|Au Revoir|d
-2014|Andreas Bourani|Auf uns|d
-2014|Cro|Traum|d
-2015|Sido|Astronaut|d
-2016|Max Giesinger|80 Millionen|d
-2016|Mark Forster|Chöre|d
-2016|AnnenMayKantereit|Pocahontas|d
-2017|Bausa|Was du Liebe nennst|d
+2012|Cro|Einmal um die Welt|d||d3782843952@6.7
+2012|Marteria|Lila Wolken|d||d3782857202@2.5
+2012|Deichkind|Leider geil|d||d82120542@12.2
+2013|Helene Fischer|Atemlos durch die Nacht|d||d72761680@11.4
+2014|Mark Forster|Au Revoir|d||d77834654@6.3
+2014|Andreas Bourani|Auf uns|d||d77045434@3.3
+2014|Cro|Traum|d||d3782844882@0.0
+2015|Sido|Astronaut|d||d105710536@18.9
+2016|Max Giesinger|80 Millionen|d||d3786242132@7.5
+2016|Mark Forster|Chöre|d||d426347072@9.5
+2016|AnnenMayKantereit|Pocahontas|d||d121123256@6.9
+2017|Bausa|Was du Liebe nennst|d||d406824682@17.5
 2018|Josh.|Cordula Grün|d
 2018|Capital Bra|Melodien|d
-2019|Juju|Vermissen|d
-2019|Apache 207|Roller|d
-2021|KUMMER|Der letzte Song (Alles wird gut)|d
-2022|Nina Chuba|Wildberry Lillet|d
-2023|Udo Lindenberg|Komet|d
-2023|Ski Aggu|Friesenjung|d
-2024|SHIRIN DAVID|Bauch Beine Po|d
-2024|AYLIVA|Wunder|d
-1942|Bing Crosby|White Christmas|x
-1957|Bobby Helms|Jingle Bell Rock|x
-1958|Brenda Lee|Rockin' Around the Christmas Tree|x
-1970|José Feliciano|Feliz Navidad|x
-1971|John Lennon|Happy Xmas (War Is Over)|x
+2019|Juju|Vermissen|d||d672193282@5.0
+2019|Apache 207|Roller|d||d735495312@9.2
+2021|KUMMER|Der letzte Song (Alles wird gut)|d||d4167341302@3.2
+2022|Nina Chuba|Wildberry Lillet|d||d1841649517@24.1
+2023|Udo Lindenberg|Komet|d||d2101670297@18.5
+2023|Ski Aggu|Friesenjung|d||d2294072085@0.2
+2024|SHIRIN DAVID|Bauch Beine Po|d||d2903961441@11.8
+2024|AYLIVA|Wunder|d||d2752094561@2.2
+1942|Bing Crosby|White Christmas|x||d788295@3.6
+1957|Bobby Helms|Jingle Bell Rock|x||d1171418@20.0
+1958|Brenda Lee|Rockin' Around the Christmas Tree|x||d24136731@0.0
+1970|José Feliciano|Feliz Navidad|x||d991049@16.4
+1971|John Lennon|Happy Xmas (War Is Over)|x||d7163389@2.0
 1973|Slade|Merry Xmas Everybody|x
-1979|Paul McCartney|Wonderful Christmastime|x
-1984|Wham!|Last Christmas|x
+1979|Paul McCartney|Wonderful Christmastime|x||d640963102@2.7
+1984|Wham!|Last Christmas|x||d1036586@0.9
 1984|Band Aid|Do They Know It's Christmas?|x
-1986|Chris Rea|Driving Home for Christmas|x
-1987|Rolf Zuckowski|In der Weihnachtsbäckerei|x
+1986|Chris Rea|Driving Home for Christmas|x||d425956912@10.3
+1987|Rolf Zuckowski|In der Weihnachtsbäckerei|x||d4365983041@9.4
 1987|The Pogues|Fairytale of New York|x
-1994|Mariah Carey|All I Want for Christmas Is You|x
-2011|Justin Bieber|Mistletoe|x
-2013|Kelly Clarkson|Underneath the Tree|x
-2014|Ariana Grande|Santa Tell Me|x
-2017|Sia|Snowman|x
-2021|Ed Sheeran|Merry Christmas|x
-1955|Caterina Valente|Steig in das Traumboot der Liebe|d
+1994|Mariah Carey|All I Want for Christmas Is You|x||d62710442@8.7
+2011|Justin Bieber|Mistletoe|x||d14309710@12.2
+2013|Kelly Clarkson|Underneath the Tree|x||d71675345@11.1
+2014|Ariana Grande|Santa Tell Me|x||d90728983@12.7
+2017|Sia|Snowman|x||d576178932@27.4
+2021|Ed Sheeran|Merry Christmas|x||d1568002692@12.9
+1955|Caterina Valente|Steig in das Traumboot der Liebe|d||d14189408@5.0
 1955|Peter Alexander|Der Mond hält seine Wacht|d
 1955|The Platters|Only You (And You Alone)
 1955|Chuck Berry|Maybellene
-1956|Freddy Quinn|Heimweh|d
-1956|Margot Eskens|Tiritomba|d
-1956|Elvis Presley|Heartbreak Hotel
-1956|Doris Day|Whatever Will Be, Will Be (Que Sera, Sera)
-1957|Fred Bertelmann|Der lachende Vagabund|d
-1957|Freddy Quinn|Heimatlos|d
-1957|Paul Anka|Diana
-1957|The Everly Brothers|Wake Up Little Susie
+1956|Freddy Quinn|Heimweh|d||d908380@3.2
+1956|Margot Eskens|Tiritomba|d||d16054371@0.8
+1956|Elvis Presley|Heartbreak Hotel|||d7675085@18.5
+1956|Doris Day|Whatever Will Be, Will Be (Que Sera, Sera)|||d439090052@13.6
+1957|Fred Bertelmann|Der lachende Vagabund|d||d72248000@19.5
+1957|Freddy Quinn|Heimatlos|d||d14189495@7.1
+1957|Paul Anka|Diana|||d964938@9.0
+1957|The Everly Brothers|Wake Up Little Susie|||d691215@8.2
 1958|Peter Kraus|Sugar Baby|d
 1958|Chris Howland|Fräulein|d
 1958|The Champs|Tequila
-1958|Eddie Cochran|Summertime Blues
+1958|Eddie Cochran|Summertime Blues|||d3089528@16.2
 1959|Freddy Quinn|Die Gitarre und das Meer|d
 1959|Dalida|Am Tag als der Regen kam|d
 1959|Ray Charles|What'd I Say
 1959|The Isley Brothers|Shout
-1960|Lolita|Seemann (Deine Heimat ist das Meer)|d
+1960|Lolita|Seemann (Deine Heimat ist das Meer)|d||d1067338192@0.7
 1960|Lale Andersen|Ein Schiff wird kommen|d
-1960|Chubby Checker|The Twist
+1960|Chubby Checker|The Twist|||d64638140@24.4
 1960|Édith Piaf|Non, je ne regrette rien
 1961|Nana Mouskouri|Weiße Rosen aus Athen|d
-1961|Bill Ramsey|Zuckerpuppe|d
+1961|Bill Ramsey|Zuckerpuppe|d||d1477458052@17.6
 1961|The Tokens|The Lion Sleeps Tonight
-1961|Del Shannon|Runaway
-1962|Conny Froboess|Zwei kleine Italiener|d
-1962|Freddy Quinn|Junge, komm bald wieder|d
-1962|Little Eva|The Loco-Motion
+1961|Del Shannon|Runaway|||d3997850@8.1
+1962|Conny Froboess|Zwei kleine Italiener|d||d65077357@17.3
+1962|Freddy Quinn|Junge, komm bald wieder|d||d77710638@25.4
+1962|Little Eva|The Loco-Motion|||d1778057077@5.6
 1962|Booker T. & The M.G.'s|Green Onions
 1963|Manuela|Schuld war nur der Bossa Nova|d
-1963|Rita Pavone|Wenn ich ein Junge wär|d
-1963|The Beach Boys|Surfin' U.S.A.
-1963|Trini Lopez|If I Had a Hammer
-1964|Siw Malmkvist|Liebeskummer lohnt sich nicht|d
-1964|Drafi Deutscher|Shake Hands|d
-1964|The Kinks|You Really Got Me
-1964|Petula Clark|Downtown
-1965|Peggy March|Mit 17 hat man noch Träume|d
-1965|Roy Black|Ganz in Weiß|d
-1965|Sonny & Cher|I Got You Babe
-1965|Bob Dylan|Like a Rolling Stone
+1963|Rita Pavone|Wenn ich ein Junge wär|d||d3786107482@3.5
+1963|The Beach Boys|Surfin' U.S.A.|||d3091966@13.4
+1963|Trini Lopez|If I Had a Hammer|||d744019@20.6
+1964|Siw Malmkvist|Liebeskummer lohnt sich nicht|d||d28126601@5.3
+1964|Drafi Deutscher|Shake Hands|d||d1048901@0.9
+1964|The Kinks|You Really Got Me|||d2319655705@0.0
+1964|Petula Clark|Downtown|||d3786026142@9.4
+1965|Peggy March|Mit 17 hat man noch Träume|d||i1806633397@11.8
+1965|Roy Black|Ganz in Weiß|d||d2276523@19.1
+1965|Sonny & Cher|I Got You Babe|||d735788@3.4
+1965|Bob Dylan|Like a Rolling Stone|||d14477354@11.4
 1966|Freddy Quinn|Hundert Mann und ein Befehl|d
-1966|Wencke Myhre|Beiß nicht gleich in jeden Apfel|d
-1966|Frank Sinatra|Strangers in the Night
+1966|Wencke Myhre|Beiß nicht gleich in jeden Apfel|d||d2277508@18.0
+1966|Frank Sinatra|Strangers in the Night|||d71483069@1.4
 1966|The Troggs|Wild Thing
-1967|Peter Alexander|Der letzte Walzer|d
+1967|Peter Alexander|Der letzte Walzer|d||d957287@6.5
 1967|Peggy March|Memories of Heidelberg|d
 1967|Procol Harum|A Whiter Shade of Pale
-1967|The Turtles|Happy Together
+1967|The Turtles|Happy Together|||d2043943@18.5
 1968|Hildegard Knef|Für mich soll's rote Rosen regnen|d
-1968|Siw Malmkvist|Harlekin|d
-1968|Otis Redding|(Sittin' On) The Dock of the Bay
-1968|Mary Hopkin|Those Were the Days
-1969|Michael Holm|Mendocino|d
-1969|Roy Black|Dein schönstes Geschenk|d
-1969|Frank Sinatra|My Way
+1968|Siw Malmkvist|Harlekin|d||d28126681@8.9
+1968|Otis Redding|(Sittin' On) The Dock of the Bay|||d495824392@15.9
+1968|Mary Hopkin|Those Were the Days|||i793088941@7.6
+1969|Michael Holm|Mendocino|d||d70524821@4.1
+1969|Roy Black|Dein schönstes Geschenk|d||d1217612802@26.5
+1969|Frank Sinatra|My Way|||d70835066@1.1
 1969|The Jackson 5|I Want You Back
 1970|Peter Maffay|Du|d
 1970|Chris Roberts|Ich bin verliebt in die Liebe|d
-1970|Mungo Jerry|In the Summertime
-1970|Elton John|Your Song
-1971|Tony Marshall|Schöne Maid|d
-1971|Daliah Lavi|Willst du mit mir geh'n|d
-1971|T. Rex|Get It On
+1970|Mungo Jerry|In the Summertime|||d1164759652@4.9
+1970|Elton John|Your Song|||i1445667334@5.9
+1971|Tony Marshall|Schöne Maid|d||d3785428612@21.2
+1971|Daliah Lavi|Willst du mit mir geh'n|d||d60763915@12.8
+1971|T. Rex|Get It On|||d25003811@8.4
 1971|Rod Stewart|Maggie May
-1972|Juliane Werding|Am Tag, als Conny Kramer starb|d
-1972|Rex Gildo|Fiesta Mexicana|d
-1972|Neil Young|Heart of Gold
+1972|Juliane Werding|Am Tag, als Conny Kramer starb|d||d2485421@2.3
+1972|Rex Gildo|Fiesta Mexicana|d||d2847331@20.0
+1972|Neil Young|Heart of Gold|||d3826694@15.1
 1972|Hot Butter|Popcorn
-1973|Cindy & Bert|Immer wieder sonntags|d
+1973|Cindy & Bert|Immer wieder sonntags|d||d2701032942@8.1
 1973|Udo Lindenberg|Alles klar auf der Andrea Doria|d
 1973|Suzi Quatro|Can the Can
-1973|The Sweet|The Ballroom Blitz
-1974|Vicky Leandros|Theo, wir fahr'n nach Lodz|d
-1974|Reinhard Mey|Über den Wolken|d
+1973|The Sweet|The Ballroom Blitz|||d2206115@8.2
+1974|Vicky Leandros|Theo, wir fahr'n nach Lodz|d||d103472382@3.6
+1974|Reinhard Mey|Über den Wolken|d||d3297738@0.0
 1974|The Rubettes|Sugar Baby Love
-1974|George McCrae|Rock Your Baby
+1974|George McCrae|Rock Your Baby|||d124563036@4.2
 1975|Jürgen Marcus|Ein Lied zieht hinaus in die Welt|d
-1975|Michael Holm|Wart' auf mich|d
-1975|George Baker Selection|Paloma Blanca
-1975|Hot Chocolate|You Sexy Thing
-1976|Costa Cordalis|Anita|d
-1976|Peter Alexander|Die kleine Kneipe|d
-1976|Wild Cherry|Play That Funky Music
+1975|Michael Holm|Wart' auf mich|d||d70524835@11.7
+1975|George Baker Selection|Paloma Blanca|||i1528951692@17.4
+1975|Hot Chocolate|You Sexy Thing|||i693504675@6.0
+1976|Costa Cordalis|Anita|d||d15792368@6.3
+1976|Peter Alexander|Die kleine Kneipe|d||d957274@5.3
+1976|Wild Cherry|Play That Funky Music|||d1067076@13.9
 1976|Boston|More Than a Feeling
 1977|City|Am Fenster|d
 1977|Howard Carpendale|Ti Amo|d
-1977|Baccara|Yes Sir, I Can Boogie
-1977|David Bowie|Heroes
-1978|Karat|Über sieben Brücken musst du geh'n|d
+1977|Baccara|Yes Sir, I Can Boogie|||d16235816@23.9
+1977|David Bowie|Heroes|||d461043312@3.0
+1978|Karat|Über sieben Brücken musst du geh'n|d||d67386205@26.6
 1978|Marius Müller-Westernhagen|Mit Pfefferminz bin ich dein Prinz|d
 1978|John Travolta|You're the One That I Want
 1978|Kate Bush|Wuthering Heights
-1979|Peter Maffay|So bist du|d
+1979|Peter Maffay|So bist du|d||d1049001@13.9
 1979|Dschinghis Khan|Moskau|d
-1979|The Knack|My Sharona
+1979|The Knack|My Sharona|||d3248376@25.0
 1979|The Sugarhill Gang|Rapper's Delight
-1980|Mike Krüger|Der Nippel|d
+1980|Mike Krüger|Der Nippel|d||d1701406707@2.4
 1980|Fehlfarben|Ein Jahr (Es geht voran)|d
-1980|Diana Ross|Upside Down
-1980|Joy Division|Love Will Tear Us Apart
-1981|Gottlieb Wendehals|Polonäse Blankenese|d
+1980|Diana Ross|Upside Down|||d4677572@6.6
+1980|Joy Division|Love Will Tear Us Apart|||d797434@5.0
+1981|Gottlieb Wendehals|Polonäse Blankenese|d||d41263831@0.2
 1981|BAP|Verdamp lang her|d
-1981|Kim Wilde|Kids in America
-1981|Depeche Mode|Just Can't Get Enough
-1982|Spliff|Carbonara|d
-1982|Hubert Kah|Sternenhimmel|d
-1982|The Clash|Should I Stay or Should I Go
-1982|Duran Duran|Hungry Like the Wolf
-1983|Nino de Angelo|Jenseits von Eden|d
-1983|Nena|Leuchtturm|d
-1983|David Bowie|Let's Dance
-1983|Ryan Paris|Dolce Vita
-1984|Nena|Irgendwie, irgendwo, irgendwann|d
+1981|Kim Wilde|Kids in America|||d2891799832@0.1
+1981|Depeche Mode|Just Can't Get Enough|||d68513610@15.4
+1982|Spliff|Carbonara|d||d582479@12.1
+1982|Hubert Kah|Sternenhimmel|d||i901876738@20.8
+1982|The Clash|Should I Stay or Should I Go|||d69962764@13.1
+1982|Duran Duran|Hungry Like the Wolf|||d3130433@6.0
+1983|Nino de Angelo|Jenseits von Eden|d||d2309223@19.6
+1983|Nena|Leuchtturm|d||i1446013594@1.7
+1983|David Bowie|Let's Dance|||d565656032@0.3
+1983|Ryan Paris|Dolce Vita|||d914062362@0.0
+1984|Nena|Irgendwie, irgendwo, irgendwann|d||d3806147312@23.9
 1984|Howard Carpendale|Hello Again|d
-1984|Ray Parker Jr.|Ghostbusters
-1984|Laura Branigan|Self Control
-1985|Münchener Freiheit|Ohne dich (schlaf' ich heut' Nacht nicht ein)|d
+1984|Ray Parker Jr.|Ghostbusters|||d969252@20.5
+1984|Laura Branigan|Self Control|||d4288159@10.7
+1985|Münchener Freiheit|Ohne dich (schlaf' ich heut' Nacht nicht ein)|d||d630374@17.1
 1985|Falco|Jeanny|d
-1985|Simple Minds|Don't You (Forget About Me)
+1985|Simple Minds|Don't You (Forget About Me)|||d3158150@4.8
 1985|Sandra|(I'll Never Be) Maria Magdalena
-1986|Rio Reiser|König von Deutschland|d
-1986|Herbert Grönemeyer|Kinder an die Macht|d
+1986|Rio Reiser|König von Deutschland|d||d869747@7.9
+1986|Herbert Grönemeyer|Kinder an die Macht|d||d3159914@12.3
 1986|Desireless|Voyage voyage
-1986|Berlin|Take My Breath Away
-1987|EAV|Küss die Hand, schöne Frau|d
-1987|Münchener Freiheit|So lang' man Träume noch leben kann|d
-1987|Belinda Carlisle|Heaven Is a Place on Earth
+1986|Berlin|Take My Breath Away|||d7675055@3.9
+1987|EAV|Küss die Hand, schöne Frau|d||d3455208@19.0
+1987|Münchener Freiheit|So lang' man Träume noch leben kann|d||d1054276@0.2
+1987|Belinda Carlisle|Heaven Is a Place on Earth|||d3808827462@25.4
 1987|George Michael|Faith
-1988|Herbert Grönemeyer|Was soll das|d
-1988|Falco|Wiener Blut|d
+1988|Herbert Grönemeyer|Was soll das|d||d3159912@6.7
+1988|Falco|Wiener Blut|d||d661823@2.4
 1988|Milli Vanilli|Girl You Know It's True
 1988|Enya|Orinoco Flow
-1989|Nena|Wunder gescheh'n|d
+1989|Nena|Wunder gescheh'n|d||d3786037112@24.6
 1989|Marius Müller-Westernhagen|Sexy|d
-1989|Tina Turner|The Best
-1989|The B-52's|Love Shack
-1990|EAV|Ding Dong|d
+1989|Tina Turner|The Best|||d3142379@17.6
+1989|The B-52's|Love Shack|||d3929350@3.3
+1990|EAV|Ding Dong|d||d13232055@3.3
 1990|Die Toten Hosen|Azzurro|d
 1990|Depeche Mode|Enjoy the Silence
 1990|Madonna|Vogue
 1991|Achim Reichel|Aloha Heja He|d
-1991|Die Prinzen|Gabi und Klaus|d
-1991|Bryan Adams|(Everything I Do) I Do It for You
-1991|Right Said Fred|I'm Too Sexy
-1992|Die Prinzen|Küssen verboten|d
-1992|Wolfgang Petry|Verlieben, verloren, vergessen, verzeih'n|d
-1992|Inner Circle|Sweat (A La La La La Long)
+1991|Die Prinzen|Gabi und Klaus|d||d3783350002@12.9
+1991|Bryan Adams|(Everything I Do) I Do It for You|||d1182159@9.7
+1991|Right Said Fred|I'm Too Sexy|||d2625962812@22.7
+1992|Die Prinzen|Küssen verboten|d||d3783087242@17.7
+1992|Wolfgang Petry|Verlieben, verloren, vergessen, verzeih'n|d||d120358360@0.0
+1992|Inner Circle|Sweat (A La La La La Long)|||d2557399742@0.6
 1992|Eric Clapton|Tears in Heaven
 1993|Die Toten Hosen|Alles aus Liebe|d
-1993|Element of Crime|Weißes Papier|d
-1993|Billy Joel|The River of Dreams
-1993|Aerosmith|Cryin'
+1993|Element of Crime|Weißes Papier|d||d111777554@18.3
+1993|Billy Joel|The River of Dreams|||d831291@18.0
+1993|Aerosmith|Cryin'|||d2246520677@6.8
 1994|Mo-Do|Eins, Zwei, Polizei|d
-1994|Selig|Ohne Dich|d
-1994|Youssou N'Dour|7 Seconds
+1994|Selig|Ohne Dich|d||d15383491@0.6
+1994|Youssou N'Dour|7 Seconds|||d3170995@16.9
 1994|Warren G|Regulate
 1995|Fettes Brot|Nordisch by Nature|d
-1995|PUR|Abenteuerland|d
-1995|Shaggy|Boombastic
-1995|Alanis Morissette|Ironic
+1995|PUR|Abenteuerland|d||d99127316@18.0
+1995|Shaggy|Boombastic|||d2122526@20.3
+1995|Alanis Morissette|Ironic|||d789250@2.5
 1996|Blümchen|Boomerang|d
 1996|Tic Tac Toe|Verpiss dich|d
 1996|Gala|Freed from Desire
-1996|The Cardigans|Lovefool
-1997|Rammstein|Du hast|d
+1996|The Cardigans|Lovefool|||d910474@14.7
+1997|Rammstein|Du hast|d||d630595142@0.0
 1997|Freundeskreis|A-N-N-A|d
-1997|Diddy|I'll Be Missing You
-1997|Blur|Song 2
-1998|Joachim Witt|Die Flut|d
-1998|Falco|Egoist|d
+1997|Diddy|I'll Be Missing You|||d82487070@15.7
+1997|Blur|Song 2|||d3102130@7.8
+1998|Joachim Witt|Die Flut|d||d3285239831@26.2
+1998|Falco|Egoist|d||d3458985@12.7
 1998|Aerosmith|I Don't Want to Miss a Thing
 1998|Fatboy Slim|The Rockafeller Skank
-1999|Echt|Du trägst keine Liebe in dir|d
-1999|Freundeskreis|Mit Dir|d
-1999|Christina Aguilera|Genie in a Bottle
-1999|Tom Jones|Sexbomb
-2000|Deichkind|Bon Voyage|d
-2000|Die Ärzte|Wie es geht|d
-2000|Modjo|Lady (Hear Me Tonight)
-2000|Anastacia|I'm Outta Love
-2001|Andrea Berg|Du hast mich tausendmal belogen|d
+1999|Echt|Du trägst keine Liebe in dir|d||i1443398967@17.6
+1999|Freundeskreis|Mit Dir|d||d69185323@6.0
+1999|Christina Aguilera|Genie in a Bottle|||d15627386@5.3
+1999|Tom Jones|Sexbomb|||d2459527@0.0
+2000|Deichkind|Bon Voyage|d||d3783339212@4.2
+2000|Die Ärzte|Wie es geht|d||d1006163692@3.0
+2000|Modjo|Lady (Hear Me Tonight)|||d70179720@12.5
+2000|Anastacia|I'm Outta Love|||d833622@19.8
+2001|Andrea Berg|Du hast mich tausendmal belogen|d||d1008665@2.0
 2001|Samy Deluxe|Weck mich auf|d
-2001|Sophie Ellis-Bextor|Murder on the Dancefloor
-2001|Alicia Keys|Fallin'
+2001|Sophie Ellis-Bextor|Murder on the Dancefloor|||d4181750@4.0
+2001|Alicia Keys|Fallin'|||d959183@28.0
 2002|Xavier Naidoo|Wo willst du hin?|d
-2002|Ben|Gesegnet seist du|d
-2002|Vanessa Carlton|A Thousand Miles
-2002|Norah Jones|Don't Know Why
-2003|Yvonne Catterfeld|Für dich|d
+2002|Ben|Gesegnet seist du|d||d972142@13.8
+2002|Vanessa Carlton|A Thousand Miles|||d983832@3.2
+2002|Norah Jones|Don't Know Why|||d3155839@12.3
+2003|Yvonne Catterfeld|Für dich|d||d633508@7.7
 2003|Wolfsheim|Kein Zurück|d
-2003|Dido|White Flag
-2003|Jet|Are You Gonna Be My Girl
-2004|Annett Louisan|Das Spiel|d
-2004|Juli|Geile Zeit|d
-2004|Anastacia|Left Outside Alone
+2003|Dido|White Flag|||d2654326@20.6
+2003|Jet|Are You Gonna Be My Girl|||d62166723@6.8
+2004|Annett Louisan|Das Spiel|d||d3321098501@19.9
+2004|Juli|Geile Zeit|d||d121926884@14.7
+2004|Anastacia|Left Outside Alone|||d638407@15.7
 2004|Snoop Dogg|Drop It Like It's Hot
 2005|Wir sind Helden|Nur ein Wort|d
-2005|Ich + Ich|Du erinnerst mich an Liebe|d
-2005|Rihanna|Pon de Replay
-2005|Daniel Powter|Bad Day
+2005|Ich + Ich|Du erinnerst mich an Liebe|d||d1278100862@0.1
+2005|Rihanna|Pon de Replay|||d2953166@10.2
+2005|Daniel Powter|Bad Day|||d6685848@12.1
 2006|Rosenstolz|Ich bin ich (Wir sind wir)|d
-2006|Deichkind|Remmidemmi (Yippie Yippie Yeah)|d
-2006|Snow Patrol|Chasing Cars
-2006|Justin Timberlake|SexyBack
+2006|Deichkind|Remmidemmi (Yippie Yippie Yeah)|d||i1442436604@21.4
+2006|Snow Patrol|Chasing Cars|||d1576190@2.3
+2006|Justin Timberlake|SexyBack|||d15489383@17.5
 2007|Culcha Candela|Hamma!|d
-2007|Die Ärzte|Junge|d
-2007|Amy Macdonald|This Is the Life
-2007|Sean Kingston|Beautiful Girls
-2008|Rosenstolz|Gib mir Sonne|d
-2008|Clueso|Keinen Zentimeter|d
-2008|Duffy|Mercy
-2008|P!nk|So What
-2009|Silbermond|Irgendwas bleibt|d
+2007|Die Ärzte|Junge|d||d1006111382@1.9
+2007|Amy Macdonald|This Is the Life|||i1440717953@2.2
+2007|Sean Kingston|Beautiful Girls|||d13705276@28.1
+2008|Rosenstolz|Gib mir Sonne|d||d4231394@13.1
+2008|Clueso|Keinen Zentimeter|d||d937020502@17.1
+2008|Duffy|Mercy|||d2606173@8.9
+2008|P!nk|So What|||d2281107@7.3
+2009|Silbermond|Irgendwas bleibt|d||d2862734@23.4
 2009|Jan Delay|Oh Jonny|d
-2009|La Roux|Bulletproof
-2009|Train|Hey, Soul Sister
-2010|Marteria|Verstrahlt|d
-2010|Wir sind Helden|Alles|d
-2010|Bruno Mars|Just the Way You Are
-2010|Taio Cruz|Dynamite
-2011|Frida Gold|Wovon sollen wir träumen|d
-2011|Kraftklub|Ich will nicht nach Berlin|d
-2011|Lana Del Rey|Video Games
-2011|Jennifer Lopez|On the Floor
-2012|Sido|Bilder im Kopf|d
+2009|La Roux|Bulletproof|||d3976602@8.1
+2009|Train|Hey, Soul Sister|||d563683852@0.6
+2010|Marteria|Verstrahlt|d||d1761910167@10.8
+2010|Wir sind Helden|Alles|d||d2594940482@23.5
+2010|Bruno Mars|Just the Way You Are|||d8011850@15.6
+2010|Taio Cruz|Dynamite|||d7063920@3.8
+2011|Frida Gold|Wovon sollen wir träumen|d||d4343556642@8.8
+2011|Kraftklub|Ich will nicht nach Berlin|d||d15914084@17.1
+2011|Lana Del Rey|Video Games|||d16047065@2.8
+2011|Jennifer Lopez|On the Floor|||d8930372@7.6
+2012|Sido|Bilder im Kopf|d||d62418971@19.6
 2012|Xavas|Schau nicht mehr zurück|d
-2012|Loreen|Euphoria
-2012|Passenger|Let Her Go
-2013|Sportfreunde Stiller|Applaus, Applaus|d
-2013|Alligatoah|Willst du|d
-2013|John Newman|Love Me Again
-2013|OneRepublic|Counting Stars
-2014|Marteria|OMG!|d
-2014|Herbert Grönemeyer|Morgen|d
-2014|Clean Bandit|Rather Be
-2014|Sam Smith|Stay With Me
-2015|Namika|Lieblingsmensch|d
-2015|Sarah Connor|Wie schön du bist|d
+2012|Loreen|Euphoria|||d67466760@17.5
+2012|Passenger|Let Her Go|||d64482460@3.9
+2013|Sportfreunde Stiller|Applaus, Applaus|d||d1791088947@0.4
+2013|Alligatoah|Willst du|d||d1753937087@9.0
+2013|John Newman|Love Me Again|||d67446406@4.5
+2013|OneRepublic|Counting Stars|||d78527795@14.2
+2014|Marteria|OMG!|d||d2344531435@5.0
+2014|Herbert Grönemeyer|Morgen|d||d89313053@2.9
+2014|Clean Bandit|Rather Be|||d73982869@28.2
+2014|Sam Smith|Stay With Me|||d111780376@15.1
+2015|Namika|Lieblingsmensch|d||d102972232@8.5
+2015|Sarah Connor|Wie schön du bist|d||d98348314@11.0
 2015|Alan Walker|Faded
-2015|Wiz Khalifa|See You Again
-2016|Bonez MC|Palmen aus Plastik|d
+2015|Wiz Khalifa|See You Again|||i966411602@13.0
+2016|Bonez MC|Palmen aus Plastik|d||d138394771@8.6
 2016|Beginner|Ahnma|d
 2016|Kungs|This Girl
-2016|Clean Bandit|Rockabye
-2017|Helene Fischer|Herzbeben|d
-2017|SDP|So schön kaputt|d
-2017|Portugal. The Man|Feel It Still
-2017|Kendrick Lamar|HUMBLE.
-2018|Namika|Je ne parle pas français|d
-2018|Olexesh|Magisch|d
-2018|Calvin Harris|One Kiss
-2018|George Ezra|Shotgun
+2016|Clean Bandit|Rockabye|||d134527024@7.8
+2017|Helene Fischer|Herzbeben|d||d376483341@0.4
+2017|SDP|So schön kaputt|d||d143782932@6.9
+2017|Portugal. The Man|Feel It Still|||d371593461@19.5
+2017|Kendrick Lamar|HUMBLE.|||d350171311@9.9
+2018|Namika|Je ne parle pas français|d||d479680632@3.2
+2018|Olexesh|Magisch|d||d460338892@7.3
+2018|Calvin Harris|One Kiss|||d482990352@5.9
+2018|George Ezra|Shotgun|||d472898512@1.8
 2019|Rammstein|Deutschland|d
-2019|Sarah Connor|Vincent|d
-2019|Dua Lipa|Don't Start Now
+2019|Sarah Connor|Vincent|d||d657762512@2.1
+2019|Dua Lipa|Don't Start Now|||d788708262@3.4
 2019|Meduza|Piece Of Your Heart
-2020|Mark Forster|Übermorgen|d
-2020|Kasimir1441|Ohne dich|d
-2020|24kGoldn|Mood
-2020|Joel Corry|Head & Heart
-2021|SHIRIN DAVID|Ich darf das|d
-2021|Montez|Auf & Ab|d
-2021|Måneskin|ZITTI E BUONI
-2021|GAYLE|abcdefu
-2022|Peter Fox|Zukunft Pink|d
+2020|Mark Forster|Übermorgen|d||d934223302@13.7
+2020|Kasimir1441|Ohne dich|d||d1199814512@0.8
+2020|24kGoldn|Mood|||d1283264632@0.0
+2020|Joel Corry|Head & Heart|||d1006845912@17.9
+2021|SHIRIN DAVID|Ich darf das|d||d1370335322@8.3
+2021|Montez|Auf & Ab|d||d1444839132@17.0
+2021|Måneskin|ZITTI E BUONI|||d1262536082@5.6
+2021|GAYLE|abcdefu|||d1437070342@1.1
+2022|Peter Fox|Zukunft Pink|d||d1958028657@15.2
 2022|DJ Robin|Layla|d
-2022|Rosa Linn|SNAP
-2022|Lizzo|About Damn Time
-2023|Luca-Dante Spadafora|Mädchen auf dem Pferd|d
-2023|Nina Chuba|Mangos mit Chili|d
-2023|Loreen|Tattoo
+2022|Rosa Linn|SNAP|||d2800395192@7.3
+2022|Lizzo|About Damn Time|||d1818665207@10.2
+2023|Luca-Dante Spadafora|Mädchen auf dem Pferd|d||d2308642345@15.0
+2023|Nina Chuba|Mangos mit Chili|d||d2077798437@7.9
+2023|Loreen|Tattoo|||d2166864777@12.1
 2023|Dua Lipa|Dance The Night
 2024|Nina Chuba|80qm|d
 2024|Zartmann|wie du manchmal fehlst|d
-2024|Gigi Perez|Sailor Song
-2024|Artemas|i like the way you kiss me
-2025|Zartmann|tau mich auf|d
+2024|Gigi Perez|Sailor Song|||d3012786851@17.2
+2024|Artemas|i like the way you kiss me|||d2706736172@9.1
+2025|Zartmann|tau mich auf|d||d3198385821@3.9
 2025|Oimara|Wackelkontakt|d
-2025|Ed Sheeran|Azizam
-2025|Olivia Dean|Man I Need
+2025|Ed Sheeran|Azizam|||d3303979891@2.9
+2025|Olivia Dean|Man I Need|||d3503857201@6.2
 2026|KITSCHKRIEG|Gut genug|d
-2026|Summer Cem|Killy Manjaro|d
-2026|Shakira|Dai Dai
-2026|Olivia Rodrigo|drop dead`;
-const SONGS=RAW.trim().split('\n').map(l=>{const [y,a,t,c,id]=l.split('|');return{y:+y,a,t,c:c||'i',id}});
+2026|Summer Cem|Killy Manjaro|d||d3837151481@19.3
+2026|Shakira|Dai Dai|||i6778672603@1.0
+2026|Olivia Rodrigo|drop dead|||d4078104861@22.2`;
+const SONGS=RAW.trim().split('\n').map(l=>{const [y,a,t,c,id,r]=l.split('|'),k=r&&r.match(/^([di])(\d+)@([\d.]+)$/);return{y:+y,a,t,c:c||'i',id,r:k&&{q:k[1],id:k[2],t:+k[3]}}});
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('bandsalat.'+k))??d}catch{return d}},put=(k,v)=>{try{v==null?localStorage.removeItem('bandsalat.'+k):localStorage.setItem('bandsalat.'+k,JSON.stringify(v))}catch{}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1090,43 +1100,55 @@ async function preview(s){let fail=0;
   try{const u=await itunes(s);if(u)return u}catch{fail++}
   if(fail===2)throw Error('net');return null}
 
-/* Refrain nach dem Aufdecken: sucht in den Hörproben die Stelle, an der der Song deutlich voller wird, und lässt sie weich laufen, bis weitergeklickt wird */
-let AC=null;
-function wake(){const C=self.AudioContext||self.webkitAudioContext;if(!C)return;if(!AC){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}AC=new C()}if(AC.state!=='running')AC.resume().catch(()=>{})}
+/* Lädt eine Hörprobe ganz in den Speicher. Bewusst kein AudioContext: Schon ein offener lässt Safari sehr kleine Audiopuffer nutzen, das kann (vor allem über AirPlay) knistern. */
+/* Feld r: in welchem Clip und bei welcher Sekunde die Zeile mit dem Titel beginnt */
+async function cued(s){const r=s.r;if(!r)return null;return r.q==='d'?(await jsonp(DZ+`track/${r.id}?output=jsonp`)).preview:(await jsonp('https://itunes.apple.com/lookup?country=DE&id='+r.id)).results?.[0]?.previewUrl}
+async function clip(s){const q=await cued(s).catch(()=>null),u=q||await preview(s);if(!u)return null;
+  try{const r=await fetch(u,{signal:AbortSignal.timeout(2e4)});if(!r.ok)throw 0;const d=await r.arrayBuffer();
+    return{url:URL.createObjectURL(new Blob([d],{type:/\.mp3/.test(u)?'audio/mpeg':'audio/mp4'})),t:q?Math.max(0,s.r.t-.35):chorus(d).catch(()=>0)}}catch{throw Error('net')}}
+
+/* Refrain nach dem Aufdecken: sucht in der Hörprobe die Stelle, an der der Song deutlich voller wird */
+function pcm(d){const D=self.OfflineAudioContext||self.webkitOfflineAudioContext;return new Promise((ok,no)=>{const p=new D(2,44100,44100).decodeAudioData(d,ok,no);if(p&&p.catch)p.catch(no)})}
+const chorus=async d=>hook(await pcm(d));
 function hook(b){const c=b.getChannelData(0),W=Math.floor(b.sampleRate/4),n=Math.floor(c.length/W),P=[0];for(let i=0;i<n;i++){let s=0;for(let j=i*W;j<(i+1)*W;j+=4)s+=c[j]*c[j];P.push(P[i]+Math.sqrt(s*4/W))}
-  const m=(a,z)=>(P[z]-P[a])/Math.max(1,z-a),L=Math.min(44,n),all=m(0,n)||1;let v=-1,t=0;for(let i=0;i+L<=n;i++){const a=m(i,i+L),p=i>5?m(Math.max(0,i-20),i):a*.95,x=(a+.6*(a-p))/all;if(x>v){v=x;t=i/4}}return{v,t:Math.max(0,t-.2)}}
-const RF={cache:new Map(),cur:null,out:null,h:null,off:null,
-  get(i){let p=this.cache.get(i);if(!p){p=this.find(i).catch(()=>null);this.cache.set(i,p);if(this.cache.size>2)this.cache.delete(this.cache.keys().next().value)}return p},
-  async find(i){const us=await Promise.all([itunes(SONGS[i]).catch(()=>null),M.fetch(i).catch(()=>null)]),D=self.OfflineAudioContext||self.webkitOfflineAudioContext;let b=null;
-    for(let k=0;k<2;k++){if(!us[k]||us[k]===us[k-1])continue;try{const r=await fetch(us[k]);if(!r.ok)continue;const d=await r.arrayBuffer(),buf=await new Promise((ok,no)=>{const p=new D(2,44100,44100).decodeAudioData(d,ok,no);if(p&&p.catch)p.catch(no)}),x=hook(buf);if(!k)x.v*=1.03;if(!b||x.v>b.v)b={i,buf,...x}}catch{}}return b},
-  async go(){const i=S.song;this.h=null;const h=await Promise.race([this.get(i),wait(2500)]);if(S?.song!==i||S.phase!=='reveal'||$('#game').hidden)return;
-    if(h&&AC){this.h=h;au.pause();this.run(h.t)}else if(M.ready){try{au.currentTime=0;await au.play();M.on=true}catch{}ctl()}},
-  run(off){this.fade(.12);const h=this.h,m=AC.createGain(),q=AC.createGain();m.connect(q);q.connect(AC.destination);const c=this.cur={m,q,t0:0,tm:0};
-    const part=(o,up)=>{const n=AC.currentTime,e=n+h.buf.duration-o,s=AC.createBufferSource(),g=AC.createGain();s.buffer=h.buf;s.connect(g);g.connect(m);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(1,n+up);g.gain.setValueAtTime(1,Math.max(n+up+.01,e-1.5));g.gain.linearRampToValueAtTime(0,Math.max(n+up+.02,e-.02));s.start(n,o);c.t0=n-o;c.tm=setTimeout(()=>part(h.t,1.2),Math.max(60,(h.buf.duration-o-1.5)*1e3))};
-    part(off,.5);this.off=null;M.on=true;ctl()},
-  pos(){return this.cur?AC.currentTime-this.cur.t0:this.off??this.h?.t??0},
-  hush(){const c=this.out;if(!c)return;this.out=null;c.q.gain.setValueAtTime(1,AC.currentTime);c.q.gain.linearRampToValueAtTime(0,AC.currentTime+.25)},
-  fade(sec){const c=this.cur;if(!c)return;this.hush();this.cur=null;this.out=c;clearTimeout(c.tm);const n=AC.currentTime,k=24;c.m.gain.setValueAtTime(1,n);for(let i=1;i<=k;i++)c.m.gain.linearRampToValueAtTime((1-i/k)**1.6,n+sec*i/k);setTimeout(()=>{c.q.disconnect();if(this.out===c)this.out=null},sec*1e3+300)}};
+  const m=(a,z)=>(P[z]-P[a])/Math.max(1,z-a),L=Math.min(44,n),all=m(0,n)||1;let v=-1,t=0;for(let i=0;i+L<=n;i++){const a=m(i,i+L),p=i>5?m(Math.max(0,i-20),i):a*.95,x=(a+.6*(a-p))/all;if(x>v){v=x;t=i/4}}return Math.max(0,t-.2)}
 
 const au=new Audio();au.preload='auto';
-const M={idx:null,ready:false,err:'',on:false,cache:new Map(),
-  fetch(i){const c=this.cache.get(i);if(c&&Date.now()-c.at<6e5)return c.p;const p=preview(SONGS[i]);this.cache.set(i,{p,at:Date.now()});p.catch(()=>this.cache.delete(i));return p},
-  async load(){const i=S.song;this.stop();this.idx=i;this.ready=false;this.err='';ctl();if(i==null||S.phase==='end')return;
-    let u;try{u=await this.fetch(i)}catch(e){if(S.song===i&&this.idx===i){this.err=e.message;ctl()}return}
+/* Ausblenden ohne AudioContext: iPads erlauben keine Lautstärke per Script. Deshalb wird das leiser werdende Ende als kleine WAV-Datei berechnet und auf einem zweiten Player abgespielt. */
+const FO={el:new Audio(),buf:null,i:null,url:'',
+  async prep(i,url){this.buf=null;try{const b=await pcm(await(await fetch(url)).arrayBuffer());if(S?.song===i&&S.phase==='reveal'){this.buf=b;this.i=i}}catch{}},
+  wav(from,loop,sec){const b=this.buf,sr=b.sampleRate,N=Math.floor(sec*sr),A=b.getChannelData(0),B=b.numberOfChannels>1?b.getChannelData(1):A,v=new DataView(new ArrayBuffer(44+N*4)),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+    w(0,'RIFF');v.setUint32(4,36+N*4,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);v.setUint32(24,sr,true);v.setUint32(28,sr*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,N*4,true);
+    const o=new Int16Array(v.buffer,44),L=A.length;let p=Math.floor(from*sr);const l=Math.min(Math.floor(loop*sr),L-1);for(let i=0;i<N;i++,p++){if(p>=L)p=l;const g=(1-i/N)**1.6*32767;o[i*2]=Math.max(-1,Math.min(1,A[p]))*g;o[i*2+1]=Math.max(-1,Math.min(1,B[p]))*g}
+    return new Blob([v.buffer],{type:'audio/wav'})},
+  run(i,sec){this.stop();if(!this.buf||this.i!==i||!M.on||au.paused)return;URL.revokeObjectURL(this.url);this.url=URL.createObjectURL(this.wav(au.currentTime+.04,M.hook||0,sec));this.buf=null;this.el.src=this.url;this.el.play().catch(()=>{})},
+  stop(){this.el.pause()}};
+/* cache hält den aktuellen Song und die nächsten AHEAD Songs fertig geladen bereit; hook ist der Refrain-Start, sobald er läuft */
+const AHEAD=3;
+const M={idx:null,ready:false,err:'',on:false,hook:null,busy:false,cache:new Map(),
+  get(i){let p=this.cache.get(i);if(!p){p=clip(SONGS[i]);this.cache.set(i,p);p.catch(()=>{if(this.cache.get(i)===p)this.cache.delete(i)})}return p},
+  drop(i){const p=this.cache.get(i);this.cache.delete(i);p?.then(c=>c&&URL.revokeObjectURL(c.url)).catch(()=>{})},
+  next(){return S.deck.slice(-AHEAD).reverse()},
+  /* Lädt nacheinander vor, möglichst in Spielpausen. Während Musik läuft nur, wenn schon der nächste Song fehlt. */
+  async ahead(){if(this.busy)return;this.busy=true;
+    try{while(S&&!$('#game').hidden){const n=this.next(),i=n.find(k=>!this.cache.has(k));if(i==null||this.on&&i!==n[0])break;await this.get(i)}}catch{}this.busy=false},
+  async load(){const i=S.song;this.stop();this.idx=i;this.ready=false;this.err='';this.hook=null;ctl();if(i==null||S.phase==='end')return;
+    const keep=[i,...this.next()];[...this.cache.keys()].forEach(k=>keep.includes(k)||this.drop(k));
+    let c;try{c=await this.get(i)}catch(e){if(S.song===i&&this.idx===i){this.err=e.message;ctl()}return}
     if(S?.song!==i||this.idx!==i)return;
-    if(!u){if(S.phase==='listen'&&!S.heard){S.song=draw();save();render();return this.load()}this.err='none';return ctl()}
-    this.at=Date.now();au.src=u;au.load();this.ready=true;ctl();
-    if(S.phase!=='reveal')RF.get(i);const n=S.deck[S.deck.length-1];if(n!=null)this.fetch(n).catch(()=>{})},
-  async play(from){if(S.phase==='reveal'){if(!RF.h||RF.h.i!==S.song)return RF.go();return RF.run(from!=null?RF.h.t:RF.pos())}
-    if(!this.ready)return;RF.hush();try{
-      if(!this.on&&Date.now()-this.at>6e5){this.cache.delete(this.idx);const u=await this.fetch(this.idx);if(u){au.src=u;this.at=Date.now()}}
-      if(from!=null||au.ended)au.currentTime=0;await au.play();
+    if(!c){if(S.phase==='listen'&&!S.heard){S.song=draw();save();render();return this.load()}this.err='none';return ctl()}
+    au.src=c.url;au.load();this.ready=true;ctl();this.ahead()},
+  /* Nach dem Aufdecken: ab dem Refrain weiter */
+  async go(){const i=S.song,t=await Promise.race([this.get(i).then(c=>c?.t).catch(()=>{}),wait(2500)]);
+    if(S?.song!==i||S.phase!=='reveal'||$('#game').hidden||!this.ready)return;this.hook=t||0;this.get(i).then(c=>c&&FO.prep(i,c.url)).catch(()=>{});return this.play(0)},
+  async play(from){if(!this.ready)return;FO.stop();const rv=S.phase==='reveal';if(rv&&this.hook==null)return this.go();
+    try{const t=from!=null||au.ended?rv?this.hook:0:null;if(t!=null)au.currentTime=t;await au.play();if(t!=null&&Math.abs(au.currentTime-t)>1)au.currentTime=t;
       this.on=true;this.err='';if(!S.heard){S.heard=true;save();render()}}catch(e){if(e.name==='AbortError')return;this.on=false;this.err=e.name==='NotAllowedError'?'':'play'}ctl()},
-  pause(){if(RF.cur){RF.off=RF.pos();RF.fade(.2)}au.pause();this.on=false;ctl()},
+  pause(){this.stop();ctl();this.ahead()},
   stop(){au.pause();this.on=false}};
-au.onended=()=>{M.on=false;ctl()};
-au.onerror=()=>{if(M.ready&&au.src){M.on=false;M.cache.delete(M.idx);M.err='play';ctl()}};
-setInterval(()=>{if(S&&!$('#game').hidden){const rf=S.phase==='reveal'&&RF.h?.i===S.song,sec=rf?RF.pos():au.currentTime||0,dur=rf?RF.h.buf.duration:au.duration;reels(dur?Math.min(1,sec/dur):0);const c=String(Math.floor(sec*10)%1e3).padStart(3,'0');[...$('#cnt').children].forEach((e,i)=>e.textContent!==c[i]&&(e.textContent=c[i]))}},200);
+au.onended=()=>{if(S.phase==='reveal'&&M.hook!=null){if(M.hook>au.duration-9)M.hook=Math.max(0,au.duration-16);return M.play(0)}M.on=false;ctl();M.ahead()};
+au.onerror=()=>{if(M.ready&&au.src){M.on=false;M.drop(M.idx);M.err='play';ctl()}};
+setInterval(()=>{if(S&&!$('#game').hidden){const sec=au.currentTime||0,dur=au.duration;reels(dur?Math.min(1,sec/dur):0);const c=String(Math.floor(sec*10)%1e3).padStart(3,'0');[...$('#cnt').children].forEach((e,i)=>e.textContent!==c[i]&&(e.textContent=c[i]))}},200);
 if('mediaSession'in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:'Bandsalat',artist:'Welcher Song ist das?'})}catch{}
 
 const ERR={net:'Die Musik ist nicht erreichbar. Prüft die Internetverbindung.'+(location.protocol.startsWith('http')?'':' In einer Vorschau ist Musik gesperrt: Datei herunterladen und im Browser öffnen.'),none:'Zu diesem Song gibt es gerade keine Aufnahme.',play:'Der Song ließ sich nicht abspielen.'};
@@ -1172,7 +1194,8 @@ function newGame(){const old=get('played',[]),all=pool(),key=i=>SONGS[i].a+SONGS
 function show(g){$('#setup').hidden=g;$('#game').hidden=!g;scrollTo(0,0);if(g){save();render();M.load();awake()}else{M.stop();setup();net()}}
 const save=()=>put('game',S&&S.phase!=='end'?S:null);
 function act(f){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();const o=S.song,was=S.phase;f();save();render();
-  if(was==='reveal'&&S.phase!=='reveal')RF.fade(S.phase==='end'?8:3.8);if(S.song!==o||S.phase==='end')M.load();else ctl();if(was!=='reveal'&&S.phase==='reveal')RF.go()}
+  if(was==='reveal'&&S.phase!=='reveal'){FO.run(o,S.phase==='end'?8:3.8);if(S.phase==='end')M.stop()}
+  if(S.song!==o)M.load();else ctl();if(was!=='reveal'&&S.phase==='reveal')M.go()}
 function remember(i){const k=SONGS[i].a+SONGS[i].t,a=get('played',[]).filter(x=>x!==k);a.push(k);put('played',a.slice(-300))}
 function next(){remember(S.song);S.cur=(S.cur+1)%S.players.length;Object.assign(S,{song:draw(),heard:false,phase:'listen',slot:null,claims:[],obj:null,r:null})}
 const rivals=()=>co()?[]:S.players.map((p,i)=>i).filter(i=>i!==S.cur&&S.players[i].pens>0&&!S.claims.some(c=>c.p===i));
@@ -1228,6 +1251,8 @@ function render(){const p=P(),s=SONGS[S.song],ph=S.phase,r=S.r,nm=i=>esc(S.playe
     if(k<cs.length)o+=card(cs[k])}
   const x=$('#rail').scrollLeft;const sig=S.phase+S.slot+S.song;$('#rail').className=sig===$('#rail').dataset.s?'still':'';$('#rail').dataset.s=sig;$('#rail').innerHTML=`<div>${o}</div>`;{const all=ph==='end'||r?.bought;fit(all?cs.length:cs.length+1,!all)}$('#rail').scrollLeft=x;
   const f=$('#rail .q,#rail .ok,#rail .no');if(f){const R=$('#rail'),d=f.offsetLeft-R.offsetLeft+f.offsetWidth/2-R.clientWidth/2;if(R.scrollWidth>R.clientWidth)R.scrollLeft=d}ctl()}
+let tT=0;
+function toast(s){const e=$('#toast');e.innerHTML=`<i class="d${dec(s.y)}"></i><b>${s.y}</b><span><small>Übersprungen</small>„${esc(s.t)}“<em>${esc(s.a)}</em></span>`;e.classList.remove('in');void e.offsetWidth;e.classList.add('in');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('in'),3000)}
 function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=Object.values(COL).flat();for(let i=0;i<46;i++){const e=document.createElement('i'),r=Math.random;e.className='kf';e.style.cssText=`left:${r()*100}vw;width:${7+r()*9}px;height:${12+r()*22}px;background:${c[Math.floor(r()*c.length)]};--t:${2.6+r()*2.4}s;--w:${r()*1.2}s;--x:${(r()-.5)*220}px;--r:${(r()-.5)*1400}deg`;document.body.append(e);setTimeout(()=>e.remove(),6500)}}
 /* Karten so groß wie möglich: wenige Songs groß, viele Songs kleiner. Untergrenze bleibt lesbar, dann wird gescrollt. */
 let fitN=[1,true];
@@ -1243,17 +1268,17 @@ document.addEventListener('visibilitychange',awake);
 const A={
   rules:()=>$('#rules').showModal(),close:e=>e.closest('dialog').close(),
   addp:()=>{cfg.names.push({n:'',l:'k'});setup();$('#n'+(cfg.names.length-1)).focus()},delp:e=>{cfg.names.splice(+e.dataset.i,1);setup()},
-  resume:()=>{S=get('game',null);if(S){hist=[];show(true)}},quit:()=>{RF.fade(.6);save();show(false)},rematch:newGame,
+  resume:()=>{S=get('game',null);if(S){hist=[];show(true)}},quit:()=>{FO.stop();save();show(false)},rematch:newGame,
   full:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{}),
-  play:()=>{if(M.err&&!M.ready||M.err==='play'){M.cache.delete(S.song);return M.load()}M.on?M.pause():M.play()},again:()=>M.play(0),
-  undo:()=>{if(!hist.length)return;const o=S.song;S=JSON.parse(hist.pop());if(S.phase!=='reveal'){if(RF.cur)M.on=false;RF.fade(.3)}save();render();if(S.song!==o||M.idx!==S.song)M.load()},
+  play:()=>{if(M.err&&!M.ready||M.err==='play'){M.drop(S.song);return M.load()}M.on?M.pause():M.play()},again:()=>M.play(0),
+  undo:()=>{if(!hist.length)return;const o=S.song;S=JSON.parse(hist.pop());if(S.phase!=='reveal'&&M.hook!=null){M.hook=null;M.pause();au.currentTime=0}save();render();if(S.song!==o||M.idx!==S.song)M.load()},
   gap:e=>{const k=+e.dataset.k;if(S.phase==='listen'){S.slot=k;save();render()}else act(()=>{S.claims.push({p:S.obj,s:k});S.players[S.obj].pens--;S.obj=null})},
   lock:()=>act(()=>{if(rivals().length&&P().cards.length)S.phase='object';else reveal()}),
-  skip:()=>act(()=>{P().pens--;remember(S.song);S.song=draw();S.heard=false;S.slot=null}),
+  skip:()=>act(()=>{toast(SONGS[S.song]);P().pens--;remember(S.song);S.song=draw();S.heard=false;S.slot=null}),
   buy:()=>act(()=>{const p=P();p.pens-=3;insert(p.cards,S.song);S.phase='reveal';S.heard=true;S.r={ok:true,bought:true,owner:S.cur,q:null}}),
   obj:e=>act(()=>{S.obj=+e.dataset.i}),objx:()=>act(()=>{S.obj=null}),reveal:()=>act(reveal),yes:()=>act(()=>answer(true)),no:()=>act(()=>answer(false)),next:()=>act(finish),
   who:e=>who(+e.dataset.i),pen:e=>{act(()=>{S.players[+e.dataset.i].pens+=+e.dataset.d});who(+e.dataset.i)}};
-document.addEventListener('click',e=>{wake();const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b)});
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&!$('#game').hidden&&!/BUTTON|INPUT|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();if(!$('#play').disabled)A.play()}});
 $('#form').addEventListener('input',e=>{const d=e.target;if(d.dataset.n!=null){cfg.names[+d.dataset.n].n=d.value;put('cfg',cfg)}});
