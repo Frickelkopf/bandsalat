@@ -56,7 +56,7 @@ form{display:grid;gap:14px}label{font-weight:800;display:grid;gap:7px}
 .g .x{background:color-mix(in srgb,var(--k) 38%,#12292c);color:#0000}
 .g .x::after{content:"";position:absolute;inset:15%;background:var(--pen);clip-path:polygon(14% 0,50% 36%,86% 0,100% 14%,64% 50%,100% 86%,86% 100%,50% 64%,14% 100%,0 86%,36% 50%,0 14%)}
 .g .w{background:var(--dark);box-shadow:0 0 0 3px var(--pen)}
-.pick .g button{opacity:.32}.pick .g .x{opacity:.6}.pick .g .can{opacity:1;animation:p 1s infinite alternate}
+.pick .g button{opacity:.32}.pick .g .x{opacity:.6}.pick .g .x.can{opacity:1}.pick .g .can{opacity:1;animation:p 1s infinite alternate}
 @keyframes p{from{box-shadow:0 0 0 3px #12292c}to{box-shadow:0 0 0 6px #12292c;transform:scale(1.04)}}
 .year{font:400 74px/1 var(--big);text-shadow:0 3px 0 #0a4249}
 .st{display:inline-block;font:400 20px/1 var(--big);padding:9px 14px 10px;border-radius:8px;transform:rotate(-2deg);background:var(--red);color:#3a0f02}
@@ -115,11 +115,11 @@ const Raum={c:[],up:false,
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Raum.c.forEach(c=>c.kick())});
 
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mem={},get=k=>{try{return localStorage.getItem('bandsalat.'+k)??mem[k]}catch{return mem[k]}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('bandsalat.'+k,v)}catch{}};
+const adr=u=>{try{history.replaceState(null,'',u)}catch{}},mem={},get=k=>{try{return localStorage.getItem('bandsalat.'+k)??mem[k]}catch{return mem[k]}},put=(k,v)=>{mem[k]=v;try{localStorage.setItem('bandsalat.'+k,v)}catch{}};
 let pid=get('pid');if(!pid)put('pid',pid=[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(36).padStart(2,'0')).join(''));
 const norm=s=>s.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
 let room=norm(decodeURIComponent(location.hash.slice(1))),name=get('pname')||'',want=false,up=false,D=null,at=0,t0=Date.now(),
-  R=0,E=0,inp='',sent=null,prev=null,mark=null,lk=0,auto=0,html='';
+  R=0,E=0,inp='',sent=null,prev=null,mark=null,del=null,lk=0,auto=0,html='';
 if(get('proom')===room&&name)want=true;
 const me=()=>D?.pl.find(p=>p.i===pid),YMAX=new Date().getFullYear();
 const tx=o=>{lk=Math.max(lk+1,Date.now());Raum.send({...o,i:pid,k:lk})};
@@ -130,13 +130,13 @@ function join(){if(!room)return;t0=Date.now();Raum.start(room,false,got,u=>{up=u
 function got(d){if(!d||!Array.isArray(d.pl)||typeof d.q!=='number')return;if(D&&(d.e<D.e||d.q<=D.q))return;
   if(d.ph==='aus'){D={...d,pl:D?.pl||[],sz:D?.sz,lv:D?.lv};at=Date.now();return draw()}
   if(!LVB[d.lv]||d.cat&&!CT[d.cat])return;D=d;at=Date.now();piv(+d.pv||2000);
-  if(d.r!==R||d.e!==E){R=d.r;E=d.e;inp='';sent=prev=mark=null;auto=0}
-  const m=me();if(m&&!m.d)mark=null;if(!m&&!want&&name&&get('proom')===room)want=true;if(!m&&want)hello();draw()}
+  if(d.r!==R||d.e!==E){R=d.r;E=d.e;inp='';sent=prev=mark=del=null;auto=0}
+  const m=me();if(m&&!m.d)mark=null;if(m&&!m.x||del?.o&&D.pl.find(p=>p.i===del.o)?.m[del.c]!=='1')del=null;if(!m&&!want&&name&&get('proom')===room)want=true;if(!m&&want)hello();draw()}
 function send(v){sent=v;tx({t:'ans',v,r:R,e:E});navigator.vibrate?.(20);wake();draw()}
 let lock=null;async function wake(){try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}}
 /* Alles kommt an, auch wenn eine Nachricht verloren geht: nachfassen, bis das iPad es bestätigt */
 setInterval(()=>{if(!up||document.visibilityState!=='visible')return;const m=me();
-  if(want&&!m)hello();else if(m&&D.ph==='listen'&&D.go&&sent!=null&&!m.a)tx({t:'ans',v:sent,r:R,e:E});else if(m&&mark!=null&&m.d)tx({t:'mark',c:mark,r:R,e:E})},2200);
+  if(want&&!m)hello();else if(m&&D.ph==='listen'&&D.go&&sent!=null&&!m.a)tx({t:'ans',v:sent,r:R,e:E});else if(m&&mark!=null&&m.d)tx({t:'mark',c:mark,r:R,e:E});else if(m&&m.x&&del)tx({t:'del',...del,r:R,e:E})},2200);
 setInterval(()=>{if(up&&document.visibilityState==='visible')tx({t:'hb'})},8000);
 let ren=0;setInterval(()=>{if(document.visibilityState!=='visible')return;if(D&&D.ph!=='aus'&&D.ph!=='end'&&Date.now()-at>14000&&Date.now()-ren>12000){ren=Date.now();if(up)hello();else Raum.c.forEach(c=>c.kick())}tick()},200);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();setTimeout(()=>{if(up)hello()},400)}});
@@ -154,7 +154,7 @@ function view(){
   if(!m){if(want&&D.pl.length>=12)return'<h2>Die Runde ist voll</h2><p>Es passen 12 Karten an den Tisch. Tut euch zu zweit zusammen!</p>';if(want&&ph==='end')return'<h2>Gleich geht es weiter</h2><p>Diese Runde ist vorbei. Bei der nächsten bist du dabei.</p>';
     if(want)return'<h2>Du kommst dazu …</h2>';return`<h1>Bingo mitspielen</h1><form data-f="name"><label>Wie heißt du?<input type="text" id="name" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(name)}" placeholder="Name oder Team"></label><button class="b go">Mitspielen</button></form>`}
   if(ph==='lobby')return`<h2>Du bist dabei!</h2><p>Das ist deine Bingo-Karte. Wer zuerst eine Reihe voll hat, gewinnt: waagerecht, senkrecht oder diagonal.</p><p class="soft">${D.pl.length===1?'Bisher bist du allein.':`Mit dabei: ${esc(nm(D.pl.map(p=>p.n)))}.`} Los geht es auf dem iPad.</p>`;
-  if(ph==='listen'){if(!k)return'<h2>Welche Frage kommt?</h2>';const head=`<div><span class="cat" style="--k:${col(D.cat)}">${k.n}</span></div><h2>${esc(k.q)}</h2>`;
+  if(ph==='listen'){if(!k)return'<h2>Welche Frage kommt?</h2>';if(D.tie&&!D.tie.includes(pid))return`<h2>Stechen!</h2><p>${esc(nm(D.pl.filter(p=>D.tie.includes(p.i)).map(p=>p.n)))} spielen um den Sieg.</p>`;const head=(D.tie?'<p><b>Stechen! Wer als Einziger richtig antwortet, gewinnt.</b></p>':'')+`<div><span class="cat" style="--k:${col(D.cat)}">${k.n}</span></div><h2>${esc(k.q)}</h2>`;
     if(!D.go)return head+'<p>Gleich läuft der Song.</p>';const l=left(),T=l==null?'':'<div class="time"><i><u></u></i><b></b></div>',over=l!=null&&l<=0;
     if(over)return head+T+(sent!=null?`<div class="sent"><span>Deine Antwort</span><b>${esc(said(sent))}</b></div>`:'<p>Die Zeit ist um.</p>');
     if(k.k==='d')return head+T+`<div class="opts d">${[1940,1950,1960,1970,1980,1990,2000,2010,2020].map(d=>`<button class="b${sent===''+d?' on':''}" data-a="v" data-v="${d}">${d<1950?'vor 1950':d+'er'}</button>`).join('')}</div>`;
@@ -163,11 +163,11 @@ function view(){
     if(k.k==='t')return head+T+`<form data-f="txt"><input type="text" id="txt" maxlength="60" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Deine Antwort" placeholder="Deine Antwort"><button class="b go">Abschicken</button></form>`;
     return head+(k.w?`<p>Bis zu ${k.w} Jahre daneben zählen noch.</p>`:'')+T+`<div class="cnt" role="img" aria-label="Eingabe ${inp||'leer'}">${[0,1,2,3].map(i=>`<i class="${i===inp.length?'now':''}">${inp[i]||''}</i>`).join('')}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="key" data-a="n" data-v="${n}">${n}</button>`).join('')}<button class="key s" data-a="del">Löschen</button><button class="key" data-a="n" data-v="0">0</button><button class="key s go" data-a="ok"${okY(inp)?'':' disabled'}>Fertig</button></div>`}
   const s=D.sol;
-  if(ph==='reveal'){return`<div class="year">${esc(s?.y)}</div><p class="song">„${esc(s?.t)}“ von ${esc(s?.a)}${D.cat==='B'?` (${esc(s?.b)})`:''}</p><div><span class="st${m.ok?' ok':''}">${m.ok?'Richtig!':'Leider nicht'}</span></div>`+(m.d&&mark==null?`<p><b>Kreuze unten ein Feld „${CT[D.cat].s}“ an.</b></p>`:m.d?'<p>Kreuz wird gesetzt …</p>':m.ok&&m.v?`<p>Deine Antwort: ${esc(m.v)}</p>`:`<p>${m.v&&m.v!=='keine Antwort'?'Deine Antwort: '+esc(m.v):'Von dir kam keine Antwort.'}</p>`)}
+  if(ph==='reveal'){const ver=!D.tie||D.tie.includes(pid)||m.v!=='keine Antwort';return`<div class="year">${esc(s?.y)}</div><p class="song">„${esc(s?.t)}“ von ${esc(s?.a)}${D.cat==='B'?` (${esc(s?.b)})`:''}</p>${ver?`<div><span class="st${m.ok?' ok':''}">${m.ok?'Richtig!':'Leider nicht'}</span></div>`:''}`+(m.x&&!del?`<p><b>Volltreffer! Tippe bei jemand anderem auf ein Kreuz, um es zu löschen.</b></p>${D.pl.filter(p=>p.i!==pid&&p.m.includes('1')).map(p=>`<div class="card pick"><p><span>${esc(p.n)}</span></p><div class="g" style="--n:${+D.sz}">${[...p.g].map((x,i)=>{const on=p.m[i]==='1';return`<button data-a="e" data-o="${esc(p.i)}" data-c="${i}" style="--k:${col(x)}" class="${on?'x can':''}"${on?'':' tabindex="-1"'} aria-label="${CT[x].n}${on?', angekreuzt, löschen':''}">${CT[x].s}</button>`}).join('')}</div></div>`).join('')}<button class="b" data-a="nodel">Nichts löschen</button>`:!ver?'':m.d&&mark==null?`<p><b>Kreuze unten ein Feld „${CT[D.cat].s}“ an.</b></p>`:m.d?'<p>Kreuz wird gesetzt …</p>':m.ok&&m.v?`<p>Deine Antwort: ${esc(m.v)}</p>`:`<p>${m.v&&m.v!=='keine Antwort'?'Deine Antwort: '+esc(m.v):'Von dir kam keine Antwort.'}</p>`)+(D.ev||[]).map(e=>`<p>${esc(e)}</p>`).join('')+(D.tie&&D.tie.length>1?`<p><b>Gleichstand: ${esc(nm(D.pl.filter(p=>D.tie.includes(p.i)).map(p=>p.n)))}. Gleich kommt das Stechen.</b></p>`:'')}
   if(ph==='end'){const w=D.win||[],n=D.pl.filter(p=>w.includes(p.i)&&p.i!==pid).map(p=>p.n);return w.includes(pid)?`<h1>Bingo!</h1><p>${n.length?'Du gewinnst zusammen mit '+esc(nm(n))+'.':'Du hast gewonnen.'}</p>`:`<h2>${n.length?esc(nm(n))+(n.length>1?' haben':' hat')+' Bingo!':'Das war’s'}</h2><p>Bleib hier, die nächste Runde startet auf dem iPad.</p>`}
   return''}
 function draw(){const h=view(),m=me();if(h!==html){html=h;const a=document.activeElement,id=a?.id,v=a?.value;$('#v').innerHTML=h;if(id&&$('#'+id)){$('#'+id).value=v;$('#'+id).focus()}tickBar()}
-  $('#me').textContent=m?m.n:'';const c=$('#c');c.hidden=!m||!LVB[D.lv]||D.ph==='aus';if(c.hidden)return;
+  $('#me').textContent=m?m.n:'';const c=$('#c');c.hidden=!m||!LVB[D.lv]||D.ph==='aus'||D.ph==='reveal'&&m.x&&!del;if(c.hidden)return;
   const pick=D.ph==='reveal'&&m.d&&mark==null,w=bingo([...m.m].map((x,i)=>+x||i===mark),D.sz)||[];c.classList.toggle('pick',!!pick);
   const g=`<p><span>Deine Bingo-Karte</span></p><div class="g" style="--n:${+D.sz}">${[...m.g].map((x,i)=>{const on=m.m[i]==='1'||i===mark,can=pick&&x===D.cat&&!on;return`<button data-a="m" data-c="${i}" style="--k:${col(x)}" class="${on?'x':''}${w.includes(i)?' w':''}${can?' can':''}"${can?'':' tabindex="-1"'} aria-label="${CT[x].n}${on?', angekreuzt':''}">${CT[x].s}</button>`}).join('')}</div>`;if(c.dataset.h!==g){c.dataset.h=g;c.innerHTML=g}
   if(pick&&!c.dataset.p){c.dataset.p=1;c.scrollIntoView({block:'end',behavior:'smooth'})}else if(!pick)delete c.dataset.p}
@@ -177,10 +177,12 @@ const act={v:e=>send(e.dataset.v),edit:()=>{inp='';prev=sent;sent=null;draw()},
   n:e=>{if(inp.length>3)return;inp+=e.dataset.v;if(inp.length===1&&inp!=='1'&&inp!=='2')inp=(inp==='0'?'20':'19')+inp;draw()},
   del:()=>{inp=inp.slice(0,-1);draw()},ok:()=>okY(inp)&&send(inp),
   m:e=>{const m=me(),i=+e.dataset.c;if(D.ph!=='reveal'||!m.d||mark!=null||m.g[i]!==D.cat||m.m[i]==='1')return;mark=i;tx({t:'mark',c:i,r:R,e:E});navigator.vibrate?.(30);draw()},
-  code:()=>{Raum.stop();up=false;room='';D=null;history.replaceState(null,'',location.pathname);draw()}};
+  e:e=>{const m=me(),o=D.pl.find(p=>p.i===e.dataset.o);if(D.ph!=='reveal'||!m?.x||del||o?.m[+e.dataset.c]!=='1')return;del={o:o.i,c:+e.dataset.c};tx({t:'del',...del,r:R,e:E});navigator.vibrate?.(30);draw()},
+  nodel:()=>{del={o:null};tx({t:'del',...del,r:R,e:E});draw()},
+  code:()=>{Raum.stop();up=false;room='';D=null;adr(location.pathname);draw()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b)});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;
-  if(f==='room'){const c=norm($('#code').value);if(c.length===6){room=c;history.replaceState(null,'','#'+c);D=null;join()}else $('#code').focus()}
+  if(f==='room'){const c=norm($('#code').value);if(c.length===6){room=c;adr('#'+c);D=null;join()}else $('#code').focus()}
   if(f==='name'){const n=$('#name').value.trim();if(!n)return $('#name').focus();name=n;want=true;put('pname',n);put('proom',room);wake();hello();draw()}
   if(f==='txt'){const t=$('#txt').value.trim();if(t){inp=t;document.activeElement?.blur();send(t)}}});
 addEventListener('hashchange',()=>{const c=norm(decodeURIComponent(location.hash.slice(1)));if(c.length===6&&c!==room){room=c;D=null;want=get('proom')===c&&!!name;join()}});
